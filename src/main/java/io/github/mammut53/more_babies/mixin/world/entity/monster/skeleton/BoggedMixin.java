@@ -1,10 +1,8 @@
 package io.github.mammut53.more_babies.mixin.world.entity.monster.skeleton;
 
 import io.github.mammut53.more_babies.config.MoreBabiesConfig;
+import io.github.mammut53.more_babies.world.entity.BabyMob;
 import io.github.mammut53.more_babies.world.entity.BabySpawnGroupData;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
@@ -27,11 +25,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Bogged.class)
-public abstract class BoggedMixin extends AbstractSkeleton {
+public abstract class BoggedMixin extends AbstractSkeleton implements BabyMob {
     @Unique
     private static final Identifier more_babies$SPEED_MODIFIER_BABY_ID = Identifier.withDefaultNamespace("baby");
     @Unique
-    private static final EntityDataAccessor<Boolean> more_babies$DATA_BABY_ID = SynchedEntityData.defineId(BoggedMixin.class, EntityDataSerializers.BOOLEAN);
+    private boolean more_babies$baby;
 
     @Unique
     private static final EntityDimensions more_babies$BABY_DIMENSIONS = EntityDimensions.scalable(0.49F, 0.98F)
@@ -42,22 +40,18 @@ public abstract class BoggedMixin extends AbstractSkeleton {
         super(type, level);
     }
 
-    @Inject(
-            method = "defineSynchedData",
-            at = @At("TAIL")
-    )
-    private void injectDefineSynchedData(final SynchedEntityData.Builder entityData, final CallbackInfo ci) {
-        entityData.define(more_babies$DATA_BABY_ID, false);
-    }
-
     @Override
     public boolean isBaby() {
-        return this.getEntityData().get(more_babies$DATA_BABY_ID);
+        return this.more_babies$baby;
     }
 
     @Override
     public void setBaby(final boolean baby) {
-        this.getEntityData().set(more_babies$DATA_BABY_ID, baby);
+        if (this.more_babies$baby != baby) {
+            this.more_babies$baby = baby;
+            this.refreshDimensions();
+            BabyMob.sync(this, baby);
+        }
         if (!this.level().isClientSide()) {
             final AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
             if (speed != null) {
@@ -72,15 +66,6 @@ public abstract class BoggedMixin extends AbstractSkeleton {
                 }
             }
         }
-    }
-
-    @Override
-    public void onSyncedDataUpdated(final @NonNull EntityDataAccessor<?> accessor) {
-        if (more_babies$DATA_BABY_ID.equals(accessor)) {
-            this.refreshDimensions();
-        }
-
-        super.onSyncedDataUpdated(accessor);
     }
 
     @Inject(

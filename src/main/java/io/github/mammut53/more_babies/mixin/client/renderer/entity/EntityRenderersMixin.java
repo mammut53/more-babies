@@ -20,12 +20,12 @@ public abstract class EntityRenderersMixin {
     }
 
     @ModifyArg(
-            method = "<clinit>",
+            method = "bootstrap",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/entity/EntityRenderers;register(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/client/renderer/entity/EntityRendererProvider;)V"
+                    target = "Lnet/minecraft/client/renderer/entity/EntityRenderers;register(Lnet/minecraft/core/Registry;Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/client/renderer/entity/EntityRendererProvider;)Lnet/minecraft/client/renderer/entity/EntityRendererProvider;"
             ),
-            index = 1,
+            index = 2,
             slice = @Slice(
                     from = @At(value = "FIELD", opcode = Opcodes.GETSTATIC, target = "Lnet/minecraft/world/entity/EntityTypes;PIGLIN_BRUTE:Lnet/minecraft/world/entity/EntityType;"),
                     to = @At(value = "FIELD", opcode = Opcodes.GETSTATIC, target = "Lnet/minecraft/world/entity/EntityTypes;PILLAGER:Lnet/minecraft/world/entity/EntityType;")

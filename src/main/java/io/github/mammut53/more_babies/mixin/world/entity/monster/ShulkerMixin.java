@@ -1,11 +1,9 @@
 package io.github.mammut53.more_babies.mixin.world.entity.monster;
 
 import io.github.mammut53.more_babies.config.MoreBabiesConfig;
+import io.github.mammut53.more_babies.world.entity.BabyMob;
 import io.github.mammut53.more_babies.world.entity.BabySpawnGroupData;
 import net.minecraft.core.Direction;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -32,9 +30,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Shulker.class)
-public abstract class ShulkerMixin extends AbstractGolem implements Enemy {
+public abstract class ShulkerMixin extends AbstractGolem implements Enemy, BabyMob {
     @Unique
-    private static final EntityDataAccessor<Boolean> more_babies$DATA_BABY_ID = SynchedEntityData.defineId(ShulkerMixin.class, EntityDataSerializers.BOOLEAN);
+    private boolean more_babies$baby;
 
     @Shadow
     public abstract Direction getAttachFace();
@@ -43,34 +41,18 @@ public abstract class ShulkerMixin extends AbstractGolem implements Enemy {
         super(type, level);
     }
 
-    @Inject(
-            method = "defineSynchedData",
-            at = @At("TAIL")
-    )
-    private void injectDefineSynchedData(final SynchedEntityData.Builder entityData, final CallbackInfo ci) {
-        entityData.define(more_babies$DATA_BABY_ID, false);
-    }
-
     @Override
     public boolean isBaby() {
-        return this.getEntityData().get(more_babies$DATA_BABY_ID);
+        return this.more_babies$baby;
     }
 
     @Override
     public void setBaby(final boolean baby) {
-        this.getEntityData().set(more_babies$DATA_BABY_ID, baby);
-    }
-
-    @Inject(
-            method = "onSyncedDataUpdated",
-            at = @At("HEAD")
-    )
-    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor, final CallbackInfo ci) {
-        if (more_babies$DATA_BABY_ID.equals(accessor)) {
+        if (this.more_babies$baby != baby) {
+            this.more_babies$baby = baby;
             this.setBoundingBox(this.makeBoundingBox());
+            BabyMob.sync(this, baby);
         }
-
-        super.onSyncedDataUpdated(accessor);
     }
 
     @Inject(

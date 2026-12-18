@@ -56,8 +56,10 @@ public class CursedClockOnAStickItem extends Item {
 
     private static void playConversionSound(final Mob mob) {
         final Level level = mob.level();
-        level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.AMETHYST_BLOCK_STEP, mob.getSoundSource(), 1.0F, 0.0F);
-        level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.AMETHYST_BLOCK_STEP, mob.getSoundSource(), 0.5F, 0.2F);
+        SoundEvents.AMETHYST_BLOCK.stepSound().ifPresent(sound -> {
+            level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), sound, mob.getSoundSource(), 1.0F, 0.0F);
+            level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), sound, mob.getSoundSource(), 0.5F, 0.2F);
+        });
     }
 
 }

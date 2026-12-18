@@ -1,7 +1,11 @@
 package io.github.mammut53.more_babies.platform;
 
+import net.minecraft.world.entity.Mob;
+
 public interface IPlatformHelper {
     IPlatformHelper INSTANCE = ImplLoader.load(IPlatformHelper.class);
+
+    void syncBaby(Mob mob, boolean baby);
 
     /**
      * Gets the name of the current platform

@@ -1,10 +1,8 @@
 package io.github.mammut53.more_babies.mixin.world.entity.monster;
 
 import io.github.mammut53.more_babies.config.MoreBabiesConfig;
+import io.github.mammut53.more_babies.world.entity.BabyMob;
 import io.github.mammut53.more_babies.world.entity.BabySpawnGroupData;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
@@ -23,19 +21,16 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Witch.class)
-public abstract class WitchMixin extends Raider implements RangedAttackMob {
+public abstract class WitchMixin extends Raider implements RangedAttackMob, BabyMob {
 
     @Unique
     private static final Identifier more_babies$SPEED_MODIFIER_BABY_ID = Identifier.withDefaultNamespace("baby");
     @Unique
-    private static final EntityDataAccessor<Boolean> more_babies$DATA_BABY_ID = SynchedEntityData.defineId(WitchMixin.class, EntityDataSerializers.BOOLEAN);
+    private boolean more_babies$baby;
 
     @Unique
     private static final EntityDimensions more_babies$BABY_DIMENSIONS = EntityDimensions
@@ -44,14 +39,6 @@ public abstract class WitchMixin extends Raider implements RangedAttackMob {
 
     protected WitchMixin(final EntityType<? extends Raider> type, final Level level) {
         super(type, level);
-    }
-
-    @Inject(
-            method = "defineSynchedData",
-            at = @At("TAIL")
-    )
-    private void injectDefineSynchedData(final SynchedEntityData.Builder entityData, final CallbackInfo ci) {
-        entityData.define(more_babies$DATA_BABY_ID, false);
     }
 
     @ModifyConstant(
@@ -68,12 +55,16 @@ public abstract class WitchMixin extends Raider implements RangedAttackMob {
 
     @Override
     public boolean isBaby() {
-        return this.getEntityData().get(more_babies$DATA_BABY_ID);
+        return this.more_babies$baby;
     }
 
     @Override
     public void setBaby(final boolean baby) {
-        this.getEntityData().set(more_babies$DATA_BABY_ID, baby);
+        if (this.more_babies$baby != baby) {
+            this.more_babies$baby = baby;
+            this.refreshDimensions();
+            BabyMob.sync(this, baby);
+        }
         if (!this.level().isClientSide()) {
             final AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
             if (speed != null) {
@@ -88,15 +79,6 @@ public abstract class WitchMixin extends Raider implements RangedAttackMob {
                 }
             }
         }
-    }
-
-    @Override
-    public void onSyncedDataUpdated(final @NonNull EntityDataAccessor<?> accessor) {
-        if (more_babies$DATA_BABY_ID.equals(accessor)) {
-            this.refreshDimensions();
-        }
-
-        super.onSyncedDataUpdated(accessor);
     }
 
     @Override

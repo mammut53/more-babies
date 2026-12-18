@@ -9,7 +9,7 @@ version="${version}"
 displayName="${mod_name}"
 updateJSONURL="https://api.modrinth.com/updates/more-babies/forge_updates.json?neoforge=only"
 displayURL="${mod_homepage}"
-logoFile="assets/${mod_id}/icon.png"
+iconFile="assets/${mod_id}/icon.png"
 credits=""
 authors="${mod_author}"
 description='''
@@ -24,20 +24,20 @@ config = "${mod_id}-neoforge.mixins.json"
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
-versionRange="[26.3.0.0-beta,)"
+versionRange="[26.4.0.0-beta,)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="minecraft"
 type="required"
-versionRange="[26.3,)"
+versionRange="[26.4,26.5)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="midnightlib"
 type="required"
-versionRange="[1.9.3,)"
+versionRange="[1.10.1,)"
 ordering="AFTER"
 side="BOTH"

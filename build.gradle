@@ -52,7 +52,7 @@ unimined.minecraft(sourceSets.main) {
         defaultRemapJar = false
     }
 
-    // Temporary 26.3 Unimined workaround
+    // Include RenderPearl in Unimined's merged Minecraft jar.
     includeGlobs.set(
             includeGlobs.indexOf("paulscode/sound/**"),
             "com/mojang/renderpearl/**"
@@ -78,7 +78,7 @@ unimined.minecraft(sourceSets.fabric) {
 
         config("client") {
             jvmArgs += "-XX:+AllowEnhancedClassRedefinition"
-            args += ["--quickPlaySingleplayer", "More Babies Test World 26_3"]
+            args += ["--quickPlaySingleplayer", "More Babies Test World ${minecraft_version.replace('.', '_')}"]
 
             def mixinJar = configurations.runtimeClasspath.files.find { it.name.contains("mixin") }
             if (mixinJar != null) {
@@ -105,7 +105,7 @@ unimined.minecraft(sourceSets.neoforge) {
     combineWith(sourceSets.main)
 
     neoForge() {
-        loader neoforge_version
+        loader project.property("neoforge_version.${minecraft_version}")
         mixinConfig("${mod_id}.mixins.json", "${mod_id}-neoforge.mixins.json")
         // transformer via Fabric seems to not work do to the switch to classtweakers
         //accessTransformer aw2at("${projectDir}/src/main/resources/${mod_id}.classtweaker")
@@ -167,6 +167,7 @@ processResources {
 
 processFabricResources {
     inputs.property "version", "${minecraft_version}+${version}-fabric"
+    inputs.property "fabric_loader", fabric_loader
 
     filesMatching("fabric.mod.json") {
         expand project.properties
