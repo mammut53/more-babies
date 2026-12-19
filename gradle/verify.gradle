@@ -31,6 +31,7 @@ tasks.register("verifyRelease") {
             }
             def config = json("${mod_id}.mixins.json")
             assert config.mixins.contains("LegacyPairingMixin") == (loaderId == "fabric" && !tinyTakeover)
+            assert config.mixins.contains("SlimeSizeInvoker") == stonecutter.eval(mc, "<1.19")
             // Mixin selectors and method names are UTF-8 constants in the compiled class.
             def bytecode = { name ->
                 def path = config.package.replace('.', '/') + "/${name}.class"
@@ -46,6 +47,9 @@ tasks.register("verifyRelease") {
                 assert mappings.values().any { it.containsKey("translateAndRotate") }
                 assert mappings.values().any { it.containsKey("makeBoundingBox") && it.containsKey("onPeekAmountChange") }
                 assert mappings.values().any { it.containsKey("getRenderPosition") }
+                if (stonecutter.eval(mc, "<1.19")) {
+                    assert mappings.values().any { it.setSize =~ /m_\d+_\(IZ\)V/ }
+                }
                 assert mappings.values().any { it.keySet().any { key -> key.contains(";getMyRidingOffset(") } }
                 assert bytecode("LegacyMobMixin").contains("m_6162_") // isBaby in SRG
             } else if (loaderId == "fabric" && !tinyTakeover) {
@@ -54,6 +58,9 @@ tasks.register("verifyRelease") {
                 assert bytecode("LegacyPairingMixin").contains("method_18760") // addPairing
                 assert bytecode("LegacyShulkerMixin").contains("method_33350") // onPeekAmountChange
                 assert bytecode("LegacyShulkerRenderMixin").contains("method_33352") // getRenderPosition
+                if (stonecutter.eval(mc, "<1.19")) {
+                    assert bytecode("SlimeSizeInvoker").contains("method_7161") // setSize
+                }
                 def renderer = bytecode("LegacyRendererMixin")
                 if (stonecutter.eval(mc, "<1.21.2")) {
                     assert renderer.contains("Lnet/minecraft/class_1309;method_6109()Z")

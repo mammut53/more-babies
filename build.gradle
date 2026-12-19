@@ -36,6 +36,7 @@ sourceSets.main {
         java.exclude("**/OldEyeHeightMixin.java", "**/OldRidingMixin.java", "**/EarlyNeoNetwork.java")
     }
     if (target.midnightLib) java.exclude("**/LegacyConfig.java")
+    if (stonecutter.eval(mc, ">=1.19")) java.exclude("**/SlimeSizeInvoker.java")
     if (!sulfurCube) java.exclude("**/SulfurCubeMixin.java")
     java.srcDir "src/${loaderId}/java"
     resources.srcDir "src/${loaderId}/resources"
@@ -66,6 +67,7 @@ def metadata = [refmap: loaderId == "forge" ? '"refmap": "' + mod_id + '.refmap.
                 midnight_min: target.midnightLib?.split(/\+/)?.first() ?: "", neo_min: target.neoMin ?: "",
                 old_mixins: stonecutter.eval(mc, "<1.20.5") ? ', "OldEyeHeightMixin", "OldRidingMixin"' : '',
                 fabric_mixins: loaderId == "fabric" ? ', "LegacyPairingMixin"' : '',
+                slime_invoker: stonecutter.eval(mc, "<1.19") ? ', "SlimeSizeInvoker"' : '',
                 forge_min: target.forgeMin ?: "",
                 resource_pack: target.resourcePack, data_pack: target.dataPack]
 metadata.putAll(project.properties.findAll { key, value -> key.startsWith("mod_") })

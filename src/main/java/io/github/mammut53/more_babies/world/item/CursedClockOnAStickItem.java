@@ -7,6 +7,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+//? if >=26.2 {
+import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
+import net.minecraft.world.entity.monster.cubemob.MagmaCube;
+import net.minecraft.world.entity.monster.cubemob.Slime;
+//?} else {
+/*import net.minecraft.world.entity.monster.Slime;*/
+//?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -52,11 +59,7 @@ public class CursedClockOnAStickItem extends Item {
     @Override
     public InteractionResult interactLivingEntity(final ItemStack itemStack, final Player player, final LivingEntity target, final InteractionHand type) {
         if (target instanceof Mob mob && mob.isAlive()) {
-            final boolean isBaby = mob.isBaby();
-            mob.setBaby(!isBaby);
-
-            final boolean successful = isBaby != mob.isBaby();
-            if (successful) {
+            if (transform(mob)) {
                 playConversionSound(mob);
                 //? if >=1.21.9 {
                 itemStack.hurtAndBreak(1, player, type.asEquipmentSlot());
@@ -75,6 +78,34 @@ public class CursedClockOnAStickItem extends Item {
         } else {
             return InteractionResult.PASS;
         }
+    }
+
+    private static boolean transform(Mob mob) {
+        //? if >=26.2 {
+        if (mob instanceof AbstractCubeMob cube && (cube instanceof Slime || cube instanceof MagmaCube)) {
+        //?} else {
+        /*if (mob instanceof Slime cube) {*/
+        //?}
+            // Vanilla synchronizes size and recalculates attributes. Preserve the health fraction.
+            if (!cube.level().isClientSide()) {
+                int next = switch (cube.getSize()) {
+                    case 1 -> 2;
+                    case 2 -> 4;
+                    default -> 1;
+                };
+                float fraction = cube.getHealth() / cube.getMaxHealth();
+                //? if >=1.19 {
+                cube.setSize(next, false);
+                //?} else {
+                /*((io.github.mammut53.more_babies.legacy.mixins.SlimeSizeInvoker) cube).more_babies$setSize(next, false);*/
+                //?}
+                cube.setHealth(fraction * cube.getMaxHealth());
+            }
+            return true;
+        }
+        boolean baby = mob.isBaby();
+        mob.setBaby(!baby);
+        return baby != mob.isBaby();
     }
 
     private static void playConversionSound(final Mob mob) {
