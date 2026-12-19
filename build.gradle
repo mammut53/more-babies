@@ -1,6 +1,7 @@
 plugins {
     id "java"
     id "xyz.wagyourtail.unimined" version "1.4.2-SNAPSHOT"
+    id "me.modmuss50.mod-publish-plugin" version "2.2.1"
 }
 
 group group
@@ -197,4 +198,54 @@ tasks.named("remapFabricJar") {
 
 tasks.named("remapNeoforgeJar") {
     archiveFileName = "more-babies-${minecraft_version}+${version}-neoforge.jar"
+}
+
+// Preview with publishMods. Only -Pupload=true sends files to the hosts.
+def upload = providers.gradleProperty("upload").getOrElse("false") == "true"
+def token = { name ->
+    def value = providers.environmentVariable(name).orElse(providers.gradleProperty(name))
+    if (upload && !value.getOrElse("").trim()) {
+        throw new GradleException("Set ${name} in your user Gradle properties or environment before uploading.")
+    }
+    return value
+}
+def supportedVersions = minecraft_versions.split(",") as List
+def releaseVersion = "${supportedVersions.first()}+${project.version}"
+def releaseNotes = providers.fileContents(layout.projectDirectory.file("CHANGELOG.md")).asText
+
+publishMods {
+    dryRun = !upload
+    type = STABLE
+    changelog = releaseNotes.map { "### Version ${releaseVersion}\n\n${it.trim()}" }
+
+    [Fabric: "remapFabricJar", NeoForge: "remapNeoforgeJar"].each { loader, jarTask ->
+        def loaderId = loader.toLowerCase(Locale.ROOT)
+        def mr = modrinth("modrinth${loader}") {
+            projectId = modrinth_project_id
+            accessToken = token("MODRINTH_TOKEN")
+            environment = CLIENT_AND_SERVER
+        }
+
+        def cf = curseforge("curseforge${loader}") {
+            projectId = curseforge_project_id
+            accessToken = token("CURSEFORGE_TOKEN")
+            client = true
+            server = true
+        }
+
+        [mr, cf].each { destination ->
+            destination.configure {
+                file = tasks.named(jarTask).flatMap { it.archiveFile }
+                displayName = "[${loader.toUpperCase(Locale.ROOT)}] [${supportedVersions.first()}.x] ${mod_name} ${project.version}"
+                version = "${releaseVersion}-${loaderId}"
+                modLoaders.add(loaderId)
+                minecraftVersions.addAll(supportedVersions)
+                requires("midnightlib")
+                if (loaderId == "fabric") {
+                    requires("fabric-api")
+                    optional("modmenu")
+                }
+            }
+        }
+    }
 }
