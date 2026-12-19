@@ -62,6 +62,7 @@ def metadata = [refmap: loaderId == "forge" ? '"refmap": "' + mod_id + '.refmap.
                 last_release: target.releases.last(), java_version: target.java,
                 midnight_min: target.midnightLib?.split(/\+/)?.first() ?: "", neo_min: target.neoMin ?: "",
                 old_mixins: stonecutter.eval(mc, "<1.20.5") ? ', "OldEyeHeightMixin", "OldRidingMixin"' : '',
+                fabric_mixins: loaderId == "fabric" ? ', "LegacyPairingMixin"' : '',
                 forge_min: target.forgeMin ?: "",
                 resource_pack: target.resourcePack, data_pack: target.dataPack]
 metadata.putAll(project.properties.findAll { key, value -> key.startsWith("mod_") })

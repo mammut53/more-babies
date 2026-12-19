@@ -14,7 +14,6 @@ import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 //?} else {
 /*import net.minecraft.world.item.CreativeModeTab;*/
 //?}
-import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 //? if >=1.20.5 {
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 //?} else {
@@ -27,6 +26,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 //?}
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 //? if >=1.20 {
 import net.minecraft.core.registries.Registries;
@@ -88,30 +88,20 @@ public final class LegacyFabric implements ModInitializer {
         //? if >=1.20.5 {
         PayloadTypeRegistry.playS2C().register(BabyPayload.TYPE, BabyPayload.CODEC);
         //?}
-        EntityTrackingEvents.START_TRACKING.register((entity, player) -> {
-            //? if >=1.20.5 {
-            if (LegacyBabies.isBaby(entity)) ServerPlayNetworking.send(player, new BabyPayload(entity.getId(), true));
-            //?} else {
-            /*if (LegacyBabies.isBaby(entity)) send(player, entity.getId(), true);*/
-            //?}
-        });
     }
 
     public static void sync(Mob mob, boolean baby) {
-        //? if >=1.20.5 {
-        var payload = new BabyPayload(mob.getId(), baby);
-        for (var player : PlayerLookup.tracking(mob)) ServerPlayNetworking.send(player, payload);
-        //?} else {
-        /*for (var player : PlayerLookup.tracking(mob)) send(player, mob.getId(), baby);*/
-        //?}
+        for (var player : PlayerLookup.tracking(mob)) send(player, mob.getId(), baby);
     }
 
-    //? if <1.20.5 {
-    /*private static void send(net.minecraft.server.level.ServerPlayer player, int id, boolean baby) {
-        var buffer = PacketByteBufs.create();
+    public static void send(ServerPlayer player, int id, boolean baby) {
+        //? if >=1.20.5 {
+        ServerPlayNetworking.send(player, new BabyPayload(id, baby));
+        //?} else {
+        /*var buffer = PacketByteBufs.create();
         buffer.writeVarInt(id);
         buffer.writeBoolean(baby);
-        ServerPlayNetworking.send(player, new Identifier(MoreBabies.MOD_ID, "baby"), buffer);
-    }*/
-    //?}
+        ServerPlayNetworking.send(player, id("baby"), buffer);*/
+        //?}
+    }
 }

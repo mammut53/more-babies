@@ -21,6 +21,7 @@ tasks.register("verifyRelease") {
                 }
             }
             def config = json("${mod_id}.mixins.json")
+            assert config.mixins.contains("LegacyPairingMixin") == (loaderId == "fabric" && !tinyTakeover)
             // Mixin selectors and method names are UTF-8 constants in the compiled class.
             def bytecode = { name ->
                 def path = config.package.replace('.', '/') + "/${name}.class"
@@ -37,6 +38,7 @@ tasks.register("verifyRelease") {
             } else if (loaderId == "fabric" && !tinyTakeover) {
                 // Loom remaps Mixin selectors in place, without a refmap.
                 assert bytecode("LegacyMobMixin").contains("method_7217") // setBaby in intermediary
+                assert bytecode("LegacyPairingMixin").contains("method_18760") // addPairing
                 def renderer = bytecode("LegacyRendererMixin")
                 if (stonecutter.eval(mc, "<1.21.2")) {
                     assert renderer.contains("Lnet/minecraft/class_1309;method_6109()Z")
