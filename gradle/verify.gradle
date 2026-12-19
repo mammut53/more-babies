@@ -44,12 +44,16 @@ tasks.register("verifyRelease") {
                 assert mappings.values().any { it.containsKey("Lnet/minecraft/world/entity/LivingEntity;isBaby()Z") }
                 assert mappings.values().any { it.containsKey("prepareMobModel") }
                 assert mappings.values().any { it.containsKey("translateAndRotate") }
+                assert mappings.values().any { it.containsKey("makeBoundingBox") && it.containsKey("onPeekAmountChange") }
+                assert mappings.values().any { it.containsKey("getRenderPosition") }
                 assert mappings.values().any { it.keySet().any { key -> key.contains(";getMyRidingOffset(") } }
                 assert bytecode("LegacyMobMixin").contains("m_6162_") // isBaby in SRG
             } else if (loaderId == "fabric" && !tinyTakeover) {
                 // Loom remaps Mixin selectors in place, without a refmap.
                 assert bytecode("LegacyMobMixin").contains("method_7217") // setBaby in intermediary
                 assert bytecode("LegacyPairingMixin").contains("method_18760") // addPairing
+                assert bytecode("LegacyShulkerMixin").contains("method_33350") // onPeekAmountChange
+                assert bytecode("LegacyShulkerRenderMixin").contains("method_33352") // getRenderPosition
                 def renderer = bytecode("LegacyRendererMixin")
                 if (stonecutter.eval(mc, "<1.21.2")) {
                     assert renderer.contains("Lnet/minecraft/class_1309;method_6109()Z")
