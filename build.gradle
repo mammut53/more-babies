@@ -6,6 +6,7 @@ ext.target = gradle.ext.targets[mc]
 ext.fabricLoaderVersion = target.fabricLoader ?: fabric_loader
 group = project_group
 version = providers.gradleProperty("version").get()
+ext.releaseName = "more-babies-${mc}+${project.version}-${loaderId}.jar"
 base.archivesName = "more-babies-${mc}-${loaderId}"
 
 java {
@@ -18,6 +19,7 @@ sourceSets.main {
     if (tinyTakeover) {
         java.exclude("**/legacy/**")
         resources.exclude("legacy/**")
+        if (loaderId != "fabric") resources.exclude("*.classtweaker")
     } else {
         java.exclude("**/client/**", "**/mixin/**", "**/world/entity/spider/**",
                 "**/MoreBabiesFabric.java", "**/MoreBabiesNeoForge.java", "**/registry/MoreBabiesItems.java")
@@ -37,12 +39,10 @@ sourceSets.main {
 }
 
 repositories {
-    unimined.neoForgedMaven()
-    unimined.spongeMaven()
-    unimined.modrinthMaven()
-    unimined.wagYourMaven("releases")
-    maven { url = "https://maven.terraformersmc.com/" }
-    maven { url = "https://maven.midnightdust.eu/releases" }
+    maven {
+        url = "https://maven.midnightdust.eu/releases"
+        content { includeGroup("eu.midnightdust") }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -54,7 +54,8 @@ tasks.withType(Jar).configureEach {
     from(rootProject.file("LICENSE"))
 }
 
-def metadata = [version: project.version, fabric_loader: fabricLoaderVersion, minecraft: mc,
+def metadata = [refmap: loaderId == "forge" ? '"refmap": "' + mod_id + '.refmap.json",' : '',
+                version: project.version, fabric_loader: fabricLoaderVersion, minecraft: mc,
                 fabric_main: tinyTakeover ? 'MoreBabiesFabric' : 'legacy.LegacyFabric',
                 fabric_client: tinyTakeover ? 'client.MoreBabiesFabricClient' : 'legacy.LegacyFabricClient',
                 icon_key: stonecutter.eval(mc, ">=26.4") ? "iconFile" : "logoFile",
@@ -92,4 +93,3 @@ processResources {
 }
 
 if (!tinyTakeover) apply from: rootProject.file("gradle/legacy.gradle")
-apply from: rootProject.file("gradle/verify.gradle")

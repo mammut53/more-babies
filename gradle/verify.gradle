@@ -1,12 +1,13 @@
 import groovy.json.JsonSlurper
-import java.util.zip.ZipFile
+import java.util.jar.JarFile
 
 tasks.register("verifyRelease") {
-    def release = tasks.named("remapJar").flatMap { it.archiveFile }
+    def release = releaseFile
     group = "verification"
     inputs.file(release)
     doLast {
-        new ZipFile(release.get().asFile).withCloseable { jar ->
+        assert release.get().asFile.name == releaseName
+        new JarFile(release.get().asFile).withCloseable { jar ->
             def names = jar.entries()*.name as Set
             def json = { path -> new JsonSlurper().parse(jar.getInputStream(jar.getEntry(path))) }
             def configs = names.findAll { it.endsWith(".mixins.json") }
@@ -19,18 +20,35 @@ tasks.register("verifyRelease") {
                     assert file in names : "Missing ${file} from ${path}"
                 }
             }
-            if (!tinyTakeover && loaderId in ["fabric", "forge"]) {
-                def refmap = json("${mod_id}.mixins.json").refmap
-                assert refmap && refmap in names
-                def mappings = json(refmap).mappings
-                assert mappings.keySet().any { it.endsWith("/LegacyMobMixin") }
+            def config = json("${mod_id}.mixins.json")
+            // Mixin selectors and method names are UTF-8 constants in the compiled class.
+            def bytecode = { name ->
+                def path = config.package.replace('.', '/') + "/${name}.class"
+                jar.getInputStream(jar.getEntry(path)).getText("ISO-8859-1")
+            }
+            if (loaderId == "forge") {
+                assert jar.manifest.mainAttributes.getValue("MixinConfigs") == "${mod_id}.mixins.json"
+                assert config.refmap && config.refmap in names
+                def mappings = json(config.refmap).mappings
+                assert mappings.values().any { it.setBaby =~ /;m_\d+_\(/ }
+                assert mappings.values().any { it.containsKey("Lnet/minecraft/world/entity/LivingEntity;isBaby()Z") }
+                assert mappings.values().any { it.keySet().any { key -> key.contains(";getMyRidingOffset(") } }
+                assert bytecode("LegacyMobMixin").contains("m_6162_") // isBaby in SRG
+            } else if (loaderId == "fabric" && !tinyTakeover) {
+                // Loom remaps Mixin selectors in place, without a refmap.
+                assert bytecode("LegacyMobMixin").contains("method_7217") // setBaby in intermediary
+                def renderer = bytecode("LegacyRendererMixin")
                 if (stonecutter.eval(mc, "<1.21.2")) {
-                    assert mappings.values().any { it.containsKey("Lnet/minecraft/world/entity/LivingEntity;isBaby()Z") }
+                    assert renderer.contains("Lnet/minecraft/class_1309;method_6109()Z")
+                } else {
+                    assert renderer =~ /method_\d+\(Lnet\/minecraft\/class_1309;Lnet\/minecraft\/class_10042;F\)V/
                 }
                 if (stonecutter.eval(mc, "<1.20.5")) {
-                    assert mappings.values().any { it.keySet().any { key -> key.contains(";getMyRidingOffset(") } }
+                    assert bytecode("OldRidingMixin") =~ /Lnet\/minecraft\/class_1297;method_\d+\(/
                 }
             }
+            assert names.contains("${mod_id}.classtweaker".toString()) == (tinyTakeover && loaderId == "fabric")
+            assert names.contains("META-INF/accesstransformer.cfg") == (tinyTakeover && loaderId == "neoforge")
             assert names.any { it.endsWith("/SulfurCubeMixin.class") } == stonecutter.eval(mc, ">=26.2")
             assert "assets/more_babies/icon.png" in names
             assert names.any { it.startsWith("assets/more_babies/textures/entity/") } == tinyTakeover

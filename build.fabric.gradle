@@ -1,44 +1,39 @@
 plugins {
-    id "java"
-    id "xyz.wagyourtail.unimined"
+    id "dev.kikugie.loom-back-compat"
     id "me.modmuss50.mod-publish-plugin"
 }
 
 apply from: rootProject.file("build.gradle")
 
-unimined.minecraft {
-    version mc
-    mappings {
-        if (!tinyTakeover) {
-            mojmap()
-        }
+repositories {
+    maven {
+        url = "https://maven.nucleoid.xyz/"
+        content { includeGroup("eu.pb4") }
     }
-    fabric {
-        loader fabricLoaderVersion
-        if (tinyTakeover) accessWidener rootProject.file("src/main/resources/${mod_id}.classtweaker")
-    }
-    defaultRemapJar = true
-    runs {
-        config("client") {
-            if (stonecutter.eval(mc, ">=1.20")) args += ["--quickPlaySingleplayer", "More Babies Test World ${mc.replace('.', '_')}"]
-        }
+    maven {
+        url = "https://maven.terraformersmc.com/"
+        content { includeGroup("com.terraformersmc") }
     }
 }
 
-// Unimined 1.4.2 reads a single @Redirect.at. Mixin 0.17.4 changed it to an array,
-// silently dropping redirect targets from intermediary refmaps. Keep the loader's runtime.
-if (stonecutter.eval(mc, "<1.21.2")) {
-    def mixinCompiler = configurations.create("mixinCompiler") { transitive = false }
-    dependencies.add(mixinCompiler.name, "net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7")
-    tasks.named("compileJava") {
-        classpath = mixinCompiler + classpath.filter { !it.name.startsWith("sponge-mixin-") }
+loom {
+    if (stonecutter.eval(mc, ">=1.20")) {
+        runConfigs.named("client") {
+            programArguments.addAll("--quickPlaySingleplayer", "More Babies Test World ${mc.replace('.', '_')}".toString())
+        }
     }
+    fabricModJsonPath = rootProject.file("src/fabric/resources/fabric.mod.json")
+    if (tinyTakeover) accessWidenerPath = rootProject.file("src/main/resources/${mod_id}.classtweaker")
 }
 
 dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    loomx.applyMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${fabricLoaderVersion}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
-    modImplementation "maven.modrinth:modmenu:${target.modMenu}"
-    if (target.midnightLib) modImplementation("eu.midnightdust:midnightlib:${target.midnightLib}-${loaderId}") { transitive = tinyTakeover }
+    modRuntimeOnly "com.terraformersmc:modmenu:${target.modMenu}"
+    if (target.midnightLib) modImplementation("eu.midnightdust:midnightlib:${target.midnightLib}-fabric") { transitive = tinyTakeover }
 }
 
+ext.releaseJar = loomx.modJar
 apply from: rootProject.file("gradle/publishing.gradle")

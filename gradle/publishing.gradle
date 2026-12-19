@@ -1,8 +1,8 @@
-tasks.named("remapJar") {
-    archiveFileName = "more-babies-${mc}+${project.version}-${loaderId}.jar"
-}
+releaseJar.configure { archiveFileName = releaseName }
+ext.releaseFile = releaseJar.flatMap { it.archiveFile }
+apply from: rootProject.file("gradle/verify.gradle")
 
-// Check the remapped artifact before any preview or upload.
+// Check the production artifact before any preview or upload.
 tasks.matching { it.name.startsWith("publishModrinth") || it.name.startsWith("publishCurseforge") }.configureEach {
     dependsOn("verifyRelease")
 }
@@ -24,7 +24,7 @@ def loaderName = loaderId == "neoforge" ? "NeoForge" : loaderId.capitalize()
 publishMods {
     dryRun = !upload
     type = STABLE
-    file = tasks.named("remapJar").flatMap { it.archiveFile }
+    file = releaseFile
     displayName = "[${loaderId.toUpperCase(Locale.ROOT)}] [${label}] ${mod_name} ${project.version}"
     version = "${releaseVersion}-${loaderId}"
     modLoaders.add(loaderId)

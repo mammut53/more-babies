@@ -1,21 +1,43 @@
 plugins {
-    id "java"
-    id "xyz.wagyourtail.unimined"
+    id "net.neoforged.moddev.legacyforge"
     id "me.modmuss50.mod-publish-plugin"
 }
 
 apply from: rootProject.file("build.gradle")
 
-unimined.minecraft {
-    version mc
-    mappings {
-        mojmap()
+legacyForge {
+    enable {
+        forgeVersion = "${mc}-${target.forge}"
+        disableRecompilation = !recompileMinecraft.toBoolean()
     }
-    minecraftForge {
-        loader target.forge
-        mixinConfig("${mod_id}.mixins.json")
+    mods {
+        register(mod_id) { sourceSet sourceSets.main }
     }
-    defaultRemapJar = true
+    runs {
+        client { client() }
+        server { server() }
+    }
 }
 
+repositories {
+    maven {
+        url = "https://repo.spongepowered.org/repository/maven-public/"
+        content { includeGroup("org.spongepowered") }
+    }
+}
+
+dependencies {
+    annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
+}
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+}
+
+jar {
+    manifest.attributes("MixinConfigs": "${mod_id}.mixins.json")
+}
+
+ext.releaseJar = tasks.named("reobfJar")
 apply from: rootProject.file("gradle/publishing.gradle")

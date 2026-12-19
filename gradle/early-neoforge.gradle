@@ -1,0 +1,39 @@
+// Some 1.20.x builds published a POM and userdev jar without the Gradle variants
+// ModDevGradle uses for the game libraries, development bundle and run configs.
+def modules = target.modulePath
+dependencies.components.withModule("net.neoforged:neoforge") { details ->
+    def version = details.id.version
+    def capability = { variant, name ->
+        variant.withCapabilities {
+            removeCapability("net.neoforged", "neoforge")
+            addCapability("net.neoforged", "neoforge-${name}", version)
+        }
+    }
+    details.withVariant("sources") {
+        withDependencies { clear() }
+    }
+    ["bundle", "config"].each { name ->
+        details.addVariant("modDev${name.capitalize()}") { variant ->
+            capability(variant, "moddev-${name}")
+            variant.withFiles { addFile("neoforge-${version}-userdev.jar") }
+        }
+    }
+    ["compile", "runtime"].each { scope ->
+        details.withVariant(scope) {
+            withFiles {
+                removeAllFiles()
+                addFile("neoforge-${version}-universal.jar")
+            }
+        }
+        details.addVariant("modDev${scope.capitalize()}", scope) { variant ->
+            capability(variant, "dependencies")
+            variant.withFiles { removeAllFiles() }
+        }
+    }
+    details.addVariant("modDevModulePath") { variant ->
+        capability(variant, "moddev-module-path")
+        variant.withDependencies {
+            for (module in modules) add(module.toString())
+        }
+    }
+}
