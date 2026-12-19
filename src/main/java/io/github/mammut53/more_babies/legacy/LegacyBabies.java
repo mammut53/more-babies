@@ -22,6 +22,12 @@ public final class LegacyBabies {
             Map.entry("cave_spider", new Settings(() -> caveSpiderBabySpawnChance, () -> caveSpiderBabySpeedModifier)),
             Map.entry("creaking", new Settings(() -> creakingBabySpawnChance, () -> creakingBabySpeedModifier)),
             Map.entry("creeper", new Settings(() -> creeperBabySpawnChance, () -> creeperBabySpeedModifier)),
+            //? if <1.21.2 {
+            /*// From 1.21.2 these three use vanilla AgeableWaterCreature.
+            Map.entry("dolphin", new Settings(() -> dolphinBabySpawnChance, () -> 0)),
+            Map.entry("glow_squid", new Settings(() -> glowSquidBabySpawnChance, () -> 0)),
+            Map.entry("squid", new Settings(() -> squidBabySpawnChance, () -> 0)),*/
+            //?}
             Map.entry("elder_guardian", new Settings(() -> elderGuardianBabySpawnChance, () -> 0)),
             Map.entry("enderman", new Settings(() -> endermanBabySpawnChance, () -> endermanBabySpeedModifier)),
             Map.entry("evoker", new Settings(() -> evokerBabySpawnChance, () -> evokerBabySpeedModifier)),

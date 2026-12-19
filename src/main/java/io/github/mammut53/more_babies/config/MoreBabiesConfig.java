@@ -36,6 +36,14 @@ public class MoreBabiesConfig extends MidnightConfig {
     public static float creakingBabySpawnChance = 0.05f;
     @Entry(category = SPAWN_CHANCES, isSlider = true, min = 0f, max = 1f)
     public static float creeperBabySpawnChance = 0.05f;
+    //? if <1.21.2 {
+    /*@Entry(category = SPAWN_CHANCES, isSlider = true, min = 0f, max = 1f)
+    public static float dolphinBabySpawnChance = 0.05f;
+    @Entry(category = SPAWN_CHANCES, isSlider = true, min = 0f, max = 1f)
+    public static float glowSquidBabySpawnChance = 0.05f;
+    @Entry(category = SPAWN_CHANCES, isSlider = true, min = 0f, max = 1f)
+    public static float squidBabySpawnChance = 0.05f;*/
+    //?}
     @Entry(category = SPAWN_CHANCES, isSlider = true, min = 0f, max = 1f)
     public static float elderGuardianBabySpawnChance = 0.05f;
     @Entry(category = SPAWN_CHANCES, isSlider = true, min = 0f, max = 1f)
