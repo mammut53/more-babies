@@ -57,6 +57,15 @@ public final class LegacyBabies {
         return id.getNamespace().equals("minecraft") ? SETTINGS.get(id.getPath()) : null;
     }
 
+    // Called only at creation sites that bypass Mob.finalizeSpawn, never on a chunk reload.
+    public static void rollBaby(Entity entity) {
+        if (!(entity instanceof Mob mob)) return;
+        var settings = settings(mob);
+        if (settings != null && mob.getRandom().nextFloat() < settings.chance().getAsDouble()) {
+            mob.setBaby(true);
+        }
+    }
+
     public static boolean isBaby(final Entity entity) {
         return entity instanceof Mob mob && mob.isBaby() && settings(mob) != null;
     }

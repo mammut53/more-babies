@@ -47,6 +47,10 @@ tasks.register("verifyRelease") {
                 assert mappings.values().any { it.containsKey("translateAndRotate") }
                 assert mappings.values().any { it.containsKey("makeBoundingBox") && it.containsKey("onPeekAmountChange") }
                 assert mappings.values().any { it.containsKey("getRenderPosition") }
+                assert mappings.values().any { it.finalizeSpawn?.contains("/CaveSpider;") }
+                assert mappings.values().any { it.containsKey("handleDataMarker") }
+                def buildGolem = stonecutter.eval(mc, "<1.19.3") ? "trySpawnGolem" : "spawnGolemInWorld"
+                assert mappings.values().any { it.containsKey(buildGolem) }
                 if (stonecutter.eval(mc, "<1.19")) {
                     assert mappings.values().any { it.setSize =~ /m_\d+_\(IZ\)V/ }
                 }
@@ -58,6 +62,9 @@ tasks.register("verifyRelease") {
                 assert bytecode("LegacyPairingMixin").contains("method_18760") // addPairing
                 assert bytecode("LegacyShulkerMixin").contains("method_33350") // onPeekAmountChange
                 assert bytecode("LegacyShulkerRenderMixin").contains("method_33352") // getRenderPosition
+                assert bytecode("LegacyCaveSpiderMixin").contains("method_5943") // finalizeSpawn
+                assert bytecode("LegacyEndCityPieceMixin").contains("method_15026") // handleDataMarker
+                assert bytecode("LegacyCarvedPumpkinMixin").contains("method_8649") // addFreshEntity
                 if (stonecutter.eval(mc, "<1.19")) {
                     assert bytecode("SlimeSizeInvoker").contains("method_7161") // setSize
                 }

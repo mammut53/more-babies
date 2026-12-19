@@ -4,7 +4,10 @@
   ${refmap}
   "package": "io.github.mammut53.more_babies.legacy.mixins",
   "compatibilityLevel": "JAVA_${java_version}",
-  "mixins": ["LegacyMobMixin", "LegacyShulkerMixin", "LegacyTraderMixin"${old_mixins}${fabric_mixins}${slime_invoker}],
+  "mixins": [
+    "LegacyMobMixin", "LegacyShulkerMixin", "LegacyTraderMixin",
+    "LegacyCaveSpiderMixin", "LegacyCarvedPumpkinMixin", "LegacyEndCityPieceMixin"${old_mixins}${fabric_mixins}${slime_invoker}
+  ],
   "client": ["LegacyRendererMixin", "LegacyShulkerRenderMixin", "BabyHeadStateMixin", "LegacyModelMixin"],
   "injectors": { "defaultRequire": 1 }
 }
