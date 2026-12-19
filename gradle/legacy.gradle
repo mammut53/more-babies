@@ -1,0 +1,27 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+// Before item definitions, clocks used the time predicate on the item model.
+processResources {
+    if (stonecutter.eval(mc, "<1.21.4")) {
+        filesMatching("assets/*/items/*.json") {
+            path = path.replace("/items/", "/models/item/")
+        }
+        doLast {
+            def root = destinationDir
+            for (name in ["cursed_clock", "cursed_clock_on_a_stick"]) {
+                def model = new File(root, "assets/${mod_id}/models/item/${name}.json")
+                def dispatch = new JsonSlurper().parse(model).model
+                def overrides = dispatch.entries.collect {
+                    [predicate: [time: it.threshold / dispatch.scale], model: it.model.model]
+                }
+                model.text = JsonOutput.toJson([parent: "${mod_id}:item/${name}_00", overrides: overrides])
+            }
+        }
+    }
+    if (stonecutter.eval(mc, "<1.21.2")) {
+        filesMatching("data/*/recipe/*.json") {
+            filter { line -> line.replaceAll(/("[#XD]": )("[^"]+")/, '$1{"item": $2}') }
+        }
+    }
+}

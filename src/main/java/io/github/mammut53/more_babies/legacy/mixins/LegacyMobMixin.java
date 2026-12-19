@@ -1,0 +1,85 @@
+package io.github.mammut53.more_babies.legacy.mixins;
+
+import io.github.mammut53.more_babies.legacy.LegacyBabies;
+import io.github.mammut53.more_babies.world.entity.BabyMob;
+import io.github.mammut53.more_babies.world.entity.BabySpawnGroupData;
+import io.github.mammut53.more_babies.world.item.CursedClockOnAStickItem;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(Mob.class)
+public abstract class LegacyMobMixin extends LivingEntity {
+    @Unique private boolean more_babies$baby;
+
+    protected LegacyMobMixin(EntityType<? extends LivingEntity> type, Level level) {
+        super(type, level);
+    }
+
+    @Override
+    public boolean isBaby() {
+        return more_babies$baby || super.isBaby();
+    }
+
+    @Inject(method = "setBaby", at = @At("HEAD"))
+    private void more_babies$setBaby(boolean baby, CallbackInfo ci) {
+        var settings = LegacyBabies.settings(this);
+        if (settings == null || more_babies$baby == baby) return;
+        more_babies$baby = baby;
+        refreshDimensions();
+        if (level().isClientSide()) return;
+        var speed = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) {
+            var id = Identifier.fromNamespaceAndPath("more_babies", "baby");
+            speed.removeModifier(id);
+            if (baby && settings.speed().getAsDouble() != 0) {
+                speed.addTransientModifier(new AttributeModifier(id, settings.speed().getAsDouble(),
+                        AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            }
+        }
+        BabyMob.sync((Mob) (Object) this, baby);
+    }
+
+    @Inject(method = "finalizeSpawn", at = @At("RETURN"), cancellable = true)
+    private void more_babies$spawn(CallbackInfoReturnable<SpawnGroupData> cir) {
+        var settings = LegacyBabies.settings(this);
+        if (settings == null) return;
+        var group = cir.getReturnValue();
+        boolean baby = group instanceof BabySpawnGroupData data ? data.isBaby()
+                : getRandom().nextFloat() < settings.chance().getAsDouble();
+        if (group == null) cir.setReturnValue(new BabySpawnGroupData(baby));
+        if (baby) ((Mob) (Object) this).setBaby(true);
+    }
+
+    @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
+    private void more_babies$save(CompoundTag tag, CallbackInfo ci) {
+        if (LegacyBabies.settings(this) != null) tag.putBoolean("IsBaby", isBaby());
+    }
+
+    @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
+    private void more_babies$load(CompoundTag tag, CallbackInfo ci) {
+        if (LegacyBabies.settings(this) != null) {
+            ((Mob) (Object) this).setBaby(tag.getBoolean("IsBaby"));
+        }
+    }
+
+    @Inject(method = "checkAndHandleImportantInteractions", at = @At("HEAD"), cancellable = true)
+    private void more_babies$clock(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
+        var stack = player.getItemInHand(hand);
+        if (stack.getItem() instanceof CursedClockOnAStickItem) {
+            cir.setReturnValue(stack.interactLivingEntity(player, this, hand));
+        }
+    }
+}

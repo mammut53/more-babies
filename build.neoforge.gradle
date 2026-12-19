@@ -12,7 +12,7 @@ unimined.minecraft {
     neoForge {
         loader target.neoForge
         mixinConfig("${mod_id}.mixins.json", "${mod_id}-neoforge.mixins.json")
-        accessTransformer rootProject.file("src/neoforge/resources/META-INF/accesstransformer.cfg")
+        if (tinyTakeover) accessTransformer rootProject.file("src/neoforge/resources/META-INF/accesstransformer.cfg")
     }
     defaultRemapJar = true
 }

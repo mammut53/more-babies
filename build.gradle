@@ -1,6 +1,7 @@
 // Shared setup for each Stonecutter node.
 ext.mc = stonecutter.current.version
 ext.loaderId = stonecutter.current.project.split("-").last()
+ext.tinyTakeover = stonecutter.eval(mc, ">=26.1")
 ext.target = gradle.ext.targets[mc]
 group = project_group
 version = providers.gradleProperty("version").get()
@@ -13,6 +14,15 @@ java {
 
 def sulfurCube = stonecutter.eval(mc, ">=26.2")
 sourceSets.main {
+    if (tinyTakeover) {
+        java.exclude("**/legacy/**")
+        resources.exclude("legacy/**")
+    } else {
+        java.exclude("**/client/**", "**/mixin/**", "**/world/entity/spider/**",
+                "**/MoreBabiesFabric.java", "**/MoreBabiesNeoForge.java", "**/registry/MoreBabiesItems.java")
+        resources.exclude("assets/*/textures/entity/**", "*.classtweaker", "META-INF/accesstransformer.cfg",
+                "more_babies.mixins.json", "pack.mcmeta")
+    }
     if (!sulfurCube) java.exclude("**/SulfurCubeMixin.java")
     java.srcDir "src/${loaderId}/java"
     resources.srcDir "src/${loaderId}/resources"
@@ -37,6 +47,8 @@ tasks.withType(Jar).configureEach {
 }
 
 def metadata = [version: project.version, fabric_loader: fabric_loader, minecraft: mc,
+                fabric_main: tinyTakeover ? 'MoreBabiesFabric' : 'legacy.LegacyFabric',
+                fabric_client: tinyTakeover ? 'client.MoreBabiesFabricClient' : 'legacy.LegacyFabricClient',
                 icon_key: stonecutter.eval(mc, ">=26.4") ? "iconFile" : "logoFile",
                 last_release: target.releases.last(), java_version: target.java,
                 midnight_min: target.midnightLib.split(/\+/).first(), neo_min: target.neoMin,
@@ -44,6 +56,12 @@ def metadata = [version: project.version, fabric_loader: fabric_loader, minecraf
 metadata.putAll(project.properties.findAll { key, value -> key.startsWith("mod_") })
 
 processResources {
+    if (!tinyTakeover) {
+        filesMatching("fabric.mod.json") {
+            filter { line -> line.contains('"accessWidener"') ? null : line }
+        }
+        filesMatching("legacy/**") { path = path.substring("legacy/".length()) }
+    }
     inputs.properties(metadata)
     inputs.property("sulfurCube", sulfurCube)
     if (!sulfurCube) {
@@ -51,9 +69,10 @@ processResources {
             filter { line -> line.contains("SulfurCubeMixin") ? null : line }
         }
     }
-    filesMatching(["pack.mcmeta", "*.mixins.json", "fabric.mod.json", "META-INF/neoforge.mods.toml"]) {
+    filesMatching(["**/pack.mcmeta", "**/*.mixins.json", "fabric.mod.json", "META-INF/neoforge.mods.toml"]) {
         expand(metadata)
     }
 }
 
+if (!tinyTakeover) apply from: rootProject.file("gradle/legacy.gradle")
 apply from: rootProject.file("gradle/verify.gradle")

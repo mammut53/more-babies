@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.mammut53.more_babies.legacy.mixins",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "mixins": ["LegacyMobMixin"],
+  "client": ["LegacyRendererMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

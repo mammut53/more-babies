@@ -1,12 +1,8 @@
 package io.github.mammut53.more_babies.world.item;
 
-import io.github.mammut53.more_babies.MoreBabies;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,9 +11,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+//? if >=1.21.5 {
 import net.minecraft.world.item.component.TooltipDisplay;
+//?} else {
+/*import java.util.List;*/
+//?}
 import net.minecraft.world.level.Level;
-import org.jspecify.annotations.NonNull;
 
 import java.util.function.Consumer;
 
@@ -29,13 +28,21 @@ public class CursedClockOnAStickItem extends Item {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void appendHoverText(final @NonNull ItemStack stack, final @NonNull TooltipContext context, final @NonNull TooltipDisplay displayComponent, final Consumer<Component> textConsumer, final @NonNull TooltipFlag type) {
-        final MutableComponent component = Component.translatable(Util.makeDescriptionId("item", Identifier.fromNamespaceAndPath(MoreBabies.MOD_ID, "cursed_clock_on_a_stick.desc")));
-        textConsumer.accept(component.withStyle(ChatFormatting.GRAY));
+    //? if >=1.21.5 {
+    public void appendHoverText(final ItemStack stack, final TooltipContext context, final TooltipDisplay displayComponent, final Consumer<Component> textConsumer, final TooltipFlag type) {
+        textConsumer.accept(description());
+    //?} else {
+    /*public void appendHoverText(final ItemStack stack, final TooltipContext context, final List<Component> lines, final TooltipFlag flag) {
+        lines.add(description());*/
+    //?}
+    }
+
+    private static Component description() {
+        return Component.translatable("item.more_babies.cursed_clock_on_a_stick.desc").withStyle(ChatFormatting.GRAY);
     }
 
     @Override
-    public @NonNull InteractionResult interactLivingEntity(final @NonNull ItemStack itemStack, final @NonNull Player player, final @NonNull LivingEntity target, final @NonNull InteractionHand type) {
+    public InteractionResult interactLivingEntity(final ItemStack itemStack, final Player player, final LivingEntity target, final InteractionHand type) {
         if (target instanceof Mob mob && mob.isAlive()) {
             final boolean isBaby = mob.isBaby();
             mob.setBaby(!isBaby);
@@ -43,7 +50,11 @@ public class CursedClockOnAStickItem extends Item {
             final boolean successful = isBaby != mob.isBaby();
             if (successful) {
                 playConversionSound(mob);
+                //? if >=26.1 {
                 itemStack.hurtAndBreak(1, player, type.asEquipmentSlot());
+                //?} else {
+                /*itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(type));*/
+                //?}
                 return InteractionResult.SUCCESS;
             } else {
                 mob.level().playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.REDSTONE_TORCH_BURNOUT, mob.getSoundSource(), 0.4F, 0.0F);

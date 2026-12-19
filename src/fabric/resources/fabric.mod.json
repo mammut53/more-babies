@@ -16,22 +16,22 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "io.github.mammut53.more_babies.MoreBabiesFabric"
+      "io.github.mammut53.more_babies.${fabric_main}"
     ],
     "client": [
-      "io.github.mammut53.more_babies.client.MoreBabiesFabricClient"
+      "io.github.mammut53.more_babies.${fabric_client}"
     ]
   },
   "mixins": [
     "more_babies.mixins.json",
     "more_babies-fabric.mixins.json"
   ],
+  "accessWidener": "more_babies.classtweaker",
   "depends": {
     "fabricloader": ">=${fabric_loader}",
     "fabric-api": "*",
     "minecraft": ">=${minecraft} <=${last_release}",
     "midnightlib": ">=${midnight_min}",
     "java": ">=${java_version}"
-  },
-  "accessWidener" : "more_babies.classtweaker"
+  }
 }

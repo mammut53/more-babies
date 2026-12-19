@@ -19,9 +19,16 @@ tasks.register("verifyRelease") {
                     assert file in names : "Missing ${file} from ${path}"
                 }
             }
+            if (!tinyTakeover && loaderId in ["fabric", "forge"]) {
+                def refmap = json("${mod_id}.mixins.json").refmap
+                assert refmap && refmap in names
+                assert json(refmap).mappings.keySet().any { it.endsWith("/LegacyMobMixin") }
+            }
             assert names.any { it.endsWith("/SulfurCubeMixin.class") } == stonecutter.eval(mc, ">=26.2")
             assert "assets/more_babies/icon.png" in names
-            assert "assets/more_babies/items/cursed_clock_on_a_stick.json" in names
+            assert names.any { it.startsWith("assets/more_babies/textures/entity/") } == tinyTakeover
+            assert names.any { it.endsWith("/MoreBabiesModelLayers.class") } == tinyTakeover
+            assert "assets/more_babies/models/item/cursed_clock_on_a_stick_00.json" in names
             assert names.contains("fabric.mod.json") == (loaderId == "fabric")
             assert names.contains("META-INF/neoforge.mods.toml") == (loaderId == "neoforge")
             if (loaderId == "fabric") {
