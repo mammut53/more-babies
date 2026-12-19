@@ -1,0 +1,12 @@
+stonecutter.active "26.4-fabric"
+
+stonecutter.parameters {
+    constants.match(current.project.split("-").last(), "fabric", "neoforge", "forge")
+}
+
+["build", "publishMods"].each { action ->
+    tasks.register("${action}All") {
+        group = action == "build" ? "build" : "publishing"
+        dependsOn subprojects.collect { "${it.path}:${action}" }
+    }
+}

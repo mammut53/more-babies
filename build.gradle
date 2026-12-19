@@ -1,27 +1,19 @@
-plugins {
-    id "java"
-    id "xyz.wagyourtail.unimined" version "1.4.2-SNAPSHOT"
-    id "me.modmuss50.mod-publish-plugin" version "2.2.1"
-}
-
-group group
-version version
-
-base {
-    archivesName = mod_name
-}
+// Shared setup for each Stonecutter node.
+ext.mc = stonecutter.current.version
+ext.loaderId = stonecutter.current.project.split("-").last()
+ext.target = gradle.ext.targets[mc]
+group = project_group
+version = providers.gradleProperty("version").get()
+base.archivesName = "more-babies-${mc}-${loaderId}"
 
 java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
-
+    toolchain.languageVersion = JavaLanguageVersion.of(target.java)
     withSourcesJar()
 }
 
-sourceSets {
-    fabric
-    neoforge
+sourceSets.main {
+    java.srcDir "src/${loaderId}/java"
+    resources.srcDir "src/${loaderId}/resources"
 }
 
 repositories {
@@ -29,223 +21,28 @@ repositories {
     unimined.spongeMaven()
     unimined.modrinthMaven()
     unimined.wagYourMaven("releases")
-
-    maven {
-        name = "Terraformers"
-        url = "https://maven.terraformersmc.com/"
-    }
-
-    maven {
-        url = "https://maven.midnightdust.eu/releases"
-    }
-}
-
-unimined.minecraft(sourceSets.main) {
-    version minecraft_version
-
-    mappings {}
-
-    accessWidener {
-        accessWidener "${projectDir}/src/main/resources/${mod_id}.classtweaker"
-    }
-
-    if (sourceSet == sourceSets.main) {
-        defaultRemapJar = false
-    }
-
-    // Include RenderPearl in Unimined's merged Minecraft jar.
-    includeGlobs.set(
-            includeGlobs.indexOf("paulscode/sound/**"),
-            "com/mojang/renderpearl/**"
-    )
-
-    runs {
-        off = true
-    }
-}
-
-unimined.minecraft(sourceSets.fabric) {
-    combineWith(sourceSets.main)
-
-    fabric {
-        loader fabric_loader
-        accessWidener "${projectDir}/src/main/resources/${mod_id}.classtweaker"
-    }
-
-    defaultRemapJar = true
-
-    runs {
-        off = false
-
-        config("client") {
-            jvmArgs += "-XX:+AllowEnhancedClassRedefinition"
-            args += ["--quickPlaySingleplayer", "More Babies Test World ${minecraft_version.replace('.', '_')}"]
-
-            def mixinJar = configurations.runtimeClasspath.files.find { it.name.contains("mixin") }
-            if (mixinJar != null) {
-                jvmArgs += "-javaagent:${mixinJar.absolutePath}"
-            }
-
-            workingDir = file("$projectDir/run/fabric/client")
-        }
-
-        config("server") {
-            jvmArgs += "-XX:+AllowEnhancedClassRedefinition"
-
-            def mixinJar = configurations.runtimeClasspath.files.find { it.name.contains("mixin") }
-            if (mixinJar != null) {
-                jvmArgs += "-javaagent:${mixinJar.absolutePath}"
-            }
-
-            workingDir = file("$projectDir/run/fabric/server")
-        }
-    }
-}
-
-unimined.minecraft(sourceSets.neoforge) {
-    combineWith(sourceSets.main)
-
-    neoForge() {
-        loader project.property("neoforge_version.${minecraft_version}")
-        mixinConfig("${mod_id}.mixins.json", "${mod_id}-neoforge.mixins.json")
-        // transformer via Fabric seems to not work do to the switch to classtweakers
-        //accessTransformer aw2at("${projectDir}/src/main/resources/${mod_id}.classtweaker")
-        accessTransformer "${projectDir}/src/neoforge/resources/META-INF/accesstransformer.cfg"
-    }
-
-    defaultRemapJar = true
-
-    runs {
-        off = false
-
-        config("client") {
-            jvmArgs += "-XX:+AllowEnhancedClassRedefinition"
-
-            def mixinJar = configurations.runtimeClasspath.files.find { it.name.contains("mixin") }
-            if (mixinJar != null) {
-                jvmArgs += "-javaagent:${mixinJar.absolutePath}"
-            }
-
-            workingDir = file("$projectDir/run/neoforge/client")
-        }
-
-        config("server") {
-            jvmArgs += "-XX:+AllowEnhancedClassRedefinition"
-
-            def mixinJar = configurations.runtimeClasspath.files.find { it.name.contains("mixin") }
-            if (mixinJar != null) {
-                jvmArgs += "-javaagent:${mixinJar.absolutePath}"
-            }
-
-            workingDir = file("$projectDir/run/neoforge/server")
-        }
-    }
-}
-
-configurations {
-    mainImplementation
-}
-
-dependencies {
-    implementation "org.spongepowered:mixin:0.8.7-SNAPSHOT"
-    implementation 'org.ow2.asm:asm:9.5'
-    implementation "eu.midnightdust:midnightlib:${project.midnightlib_version}-fabric"
-
-    fabricModImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api}"
-    fabricModImplementation "maven.modrinth:modmenu:${modmenu}"
-    fabricModImplementation "eu.midnightdust:midnightlib:${project.midnightlib_version}-fabric"
-
-    neoforgeModImplementation "eu.midnightdust:midnightlib:${project.midnightlib_version}-neoforge"
-}
-
-processResources {
-    inputs.property "version", "${minecraft_version}+${version}"
-
-    filesMatching("pack.mcmeta") {
-        expand project.properties
-    }
-}
-
-processFabricResources {
-    inputs.property "version", "${minecraft_version}+${version}-fabric"
-    inputs.property "fabric_loader", fabric_loader
-
-    filesMatching("fabric.mod.json") {
-        expand project.properties
-    }
-}
-
-processNeoforgeResources {
-    inputs.property "version", "${minecraft_version}+${version}-neoforge"
-
-    filesMatching("META-INF/neoforge.mods.toml") {
-        expand project.properties
-    }
+    maven { url = "https://maven.terraformersmc.com/" }
+    maven { url = "https://maven.midnightdust.eu/releases" }
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.release = 25
+    options.release = target.java
 }
 
 tasks.withType(Jar).configureEach {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    from("LICENSE")
+    from(rootProject.file("LICENSE"))
 }
 
-tasks.named("remapFabricJar") {
-    archiveFileName = "more-babies-${minecraft_version}+${version}-fabric.jar"
-}
+def metadata = [version: project.version, fabric_loader: fabric_loader, minecraft: mc,
+                last_release: target.releases.last(), java_version: target.java,
+                midnight_min: target.midnightLib.split(/\+/).first(), neo_min: target.neoMin,
+                resource_pack: target.resourcePack, data_pack: target.dataPack]
+metadata.putAll(project.properties.findAll { key, value -> key.startsWith("mod_") })
 
-tasks.named("remapNeoforgeJar") {
-    archiveFileName = "more-babies-${minecraft_version}+${version}-neoforge.jar"
-}
-
-// Preview with publishMods. Only -Pupload=true sends files to the hosts.
-def upload = providers.gradleProperty("upload").getOrElse("false") == "true"
-def token = { name ->
-    def value = providers.environmentVariable(name).orElse(providers.gradleProperty(name))
-    if (upload && !value.getOrElse("").trim()) {
-        throw new GradleException("Set ${name} in your user Gradle properties or environment before uploading.")
-    }
-    return value
-}
-def supportedVersions = minecraft_versions.split(",") as List
-def releaseVersion = "${supportedVersions.first()}+${project.version}"
-def releaseNotes = providers.fileContents(layout.projectDirectory.file("CHANGELOG.md")).asText
-
-publishMods {
-    dryRun = !upload
-    type = STABLE
-    changelog = releaseNotes.map { "### Version ${releaseVersion}\n\n${it.trim()}" }
-
-    [Fabric: "remapFabricJar", NeoForge: "remapNeoforgeJar"].each { loader, jarTask ->
-        def loaderId = loader.toLowerCase(Locale.ROOT)
-        def mr = modrinth("modrinth${loader}") {
-            projectId = modrinth_project_id
-            accessToken = token("MODRINTH_TOKEN")
-            environment = CLIENT_AND_SERVER
-        }
-
-        def cf = curseforge("curseforge${loader}") {
-            projectId = curseforge_project_id
-            accessToken = token("CURSEFORGE_TOKEN")
-            client = true
-            server = true
-        }
-
-        [mr, cf].each { destination ->
-            destination.configure {
-                file = tasks.named(jarTask).flatMap { it.archiveFile }
-                displayName = "[${loader.toUpperCase(Locale.ROOT)}] [${supportedVersions.first()}.x] ${mod_name} ${project.version}"
-                version = "${releaseVersion}-${loaderId}"
-                modLoaders.add(loaderId)
-                minecraftVersions.addAll(supportedVersions)
-                requires("midnightlib")
-                if (loaderId == "fabric") {
-                    requires("fabric-api")
-                    optional("modmenu")
-                }
-            }
-        }
+processResources {
+    inputs.properties(metadata)
+    filesMatching(["pack.mcmeta", "*.mixins.json", "fabric.mod.json", "META-INF/neoforge.mods.toml"]) {
+        expand(metadata)
     }
 }

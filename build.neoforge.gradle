@@ -1,0 +1,24 @@
+plugins {
+    id "java"
+    id "xyz.wagyourtail.unimined"
+    id "me.modmuss50.mod-publish-plugin"
+}
+
+apply from: rootProject.file("build.gradle")
+
+unimined.minecraft {
+    version mc
+    mappings {}
+    neoForge {
+        loader target.neoForge
+        mixinConfig("${mod_id}.mixins.json", "${mod_id}-neoforge.mixins.json")
+        accessTransformer rootProject.file("src/neoforge/resources/META-INF/accesstransformer.cfg")
+    }
+    defaultRemapJar = true
+}
+
+dependencies {
+    modImplementation "eu.midnightdust:midnightlib:${target.midnightLib}-${loaderId}"
+}
+
+apply from: rootProject.file("gradle/publishing.gradle")

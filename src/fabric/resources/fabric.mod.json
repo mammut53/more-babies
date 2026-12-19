@@ -29,9 +29,9 @@
   "depends": {
     "fabricloader": ">=${fabric_loader}",
     "fabric-api": "*",
-    "minecraft": ">=26.4 <26.5",
-    "midnightlib": ">=1.10.1",
-    "java": ">=25"
+    "minecraft": ">=${minecraft} <=${last_release}",
+    "midnightlib": ">=${midnight_min}",
+    "java": ">=${java_version}"
   },
   "accessWidener" : "more_babies.classtweaker"
 }

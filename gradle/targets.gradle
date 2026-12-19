@@ -1,0 +1,6 @@
+// One binary per loader. Only list patch releases tested with the same jar.
+gradle.ext.targets = [
+    "26.4": [loaders: ["fabric", "neoforge"], releases: ["26.4", "26.4.1"], java: 25,
+             fabricApi: "0.170.0+26.4.1", modMenu: "22.0.0-rc.2", neoForge: "34-beta", neoMin: "26.4.0.0-beta",
+             midnightLib: "1.10.1+26.4", resourcePack: 104, dataPack: 129]
+]

@@ -1,0 +1,30 @@
+plugins {
+    id "java"
+    id "xyz.wagyourtail.unimined"
+    id "me.modmuss50.mod-publish-plugin"
+}
+
+apply from: rootProject.file("build.gradle")
+
+unimined.minecraft {
+    version mc
+    mappings {}
+    fabric {
+        loader fabric_loader
+        accessWidener rootProject.file("src/main/resources/${mod_id}.classtweaker")
+    }
+    defaultRemapJar = true
+    runs {
+        config("client") {
+            args += ["--quickPlaySingleplayer", "More Babies Test World ${mc.replace('.', '_')}"]
+        }
+    }
+}
+
+dependencies {
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
+    modImplementation "maven.modrinth:modmenu:${target.modMenu}"
+    modImplementation "eu.midnightdust:midnightlib:${target.midnightLib}-${loaderId}"
+}
+
+apply from: rootProject.file("gradle/publishing.gradle")

@@ -1,6 +1,11 @@
 pluginManagement {
+    plugins {
+        id "xyz.wagyourtail.unimined" version "1.4.2-SNAPSHOT"
+        id "me.modmuss50.mod-publish-plugin" version "2.2.1"
+    }
     repositories {
         mavenCentral()
+        maven { url = "https://maven.kikugie.dev/releases" }
 
         maven {
             url = uri("https://maven.wagyourtail.xyz/releases")
@@ -18,4 +23,20 @@ pluginManagement {
     }
 }
 
+plugins {
+    id "dev.kikugie.stonecutter" version "0.10.1"
+}
+
 rootProject.name = 'more-babies'
+apply from: "gradle/targets.gradle"
+
+stonecutter {
+    create(rootProject) {
+        gradle.ext.targets.each { mc, target ->
+            target.loaders.each { loader ->
+                version("${mc}-${loader}", mc).buildscript("build.${loader}.gradle")
+            }
+        }
+        vcsVersion = "26.4-fabric"
+    }
+}

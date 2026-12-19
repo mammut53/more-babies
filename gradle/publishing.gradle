@@ -1,0 +1,48 @@
+tasks.named("remapJar") {
+    archiveFileName = "more-babies-${mc}+${project.version}-${loaderId}.jar"
+}
+// Preview with publishMods. Only -Pupload=true sends files to the hosts.
+def upload = providers.gradleProperty("upload").getOrElse("false") == "true"
+def token = { name ->
+    def value = providers.environmentVariable(name).orElse(providers.gradleProperty(name))
+    if (upload && !value.getOrElse("").trim()) {
+        throw new GradleException("Set ${name} in your user Gradle properties or environment before uploading.")
+    }
+    return value
+}
+def releaseVersion = "${mc}+${project.version}"
+def label = target.releases.size() > 1 ? "${mc}.x" : mc
+def releaseNotes = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
+def loaderName = loaderId == "neoforge" ? "NeoForge" : loaderId.capitalize()
+
+publishMods {
+    dryRun = !upload
+    type = STABLE
+    file = tasks.named("remapJar").flatMap { it.archiveFile }
+    displayName = "[${loaderId.toUpperCase(Locale.ROOT)}] [${label}] ${mod_name} ${project.version}"
+    version = "${releaseVersion}-${loaderId}"
+    modLoaders.add(loaderId)
+    changelog = releaseNotes.map { "### Version ${releaseVersion}\n\n${it.trim()}" }
+
+    def mr = modrinth("modrinth${loaderName}") {
+        projectId = modrinth_project_id
+        accessToken = token("MODRINTH_TOKEN")
+        environment = CLIENT_AND_SERVER
+    }
+    def cf = curseforge("curseforge${loaderName}") {
+        projectId = curseforge_project_id
+        accessToken = token("CURSEFORGE_TOKEN")
+        client = true
+        server = true
+    }
+    [mr, cf].each { destination ->
+        destination.configure {
+            minecraftVersions.addAll(target.releases)
+            requires("midnightlib")
+            if (loaderId == "fabric") {
+                requires("fabric-api")
+                optional("modmenu")
+            }
+        }
+    }
+}
