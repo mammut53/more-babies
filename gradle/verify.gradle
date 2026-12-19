@@ -10,6 +10,15 @@ tasks.register("verifyRelease") {
         new JarFile(release.get().asFile).withCloseable { jar ->
             def names = jar.entries()*.name as Set
             def json = { path -> new JsonSlurper().parse(jar.getInputStream(jar.getEntry(path))) }
+            assert !names.contains("legacy/pack.mcmeta")
+            if (tinyTakeover) {
+                def pack = json("pack.mcmeta").pack
+                assert pack.min_format == target.resourcePack && pack.max_format == target.dataPack
+            } else if (stonecutter.eval(mc, ">=1.21.9")) {
+                assert !names.contains("pack.mcmeta")
+            } else {
+                assert json("pack.mcmeta").pack.pack_format == target.resourcePack
+            }
             def configs = names.findAll { it.endsWith(".mixins.json") }
             assert "${mod_id}.mixins.json".toString() in configs
             for (path in configs) {
