@@ -1,2 +1,2 @@
-- Added support for Minecraft 26.4 and 26.4.1 on Fabric and NeoForge.
-- Updated how baby mobs sync between the server and client. Existing worlds keep their saved baby mobs.
+- Added support for Minecraft ${releases} on ${loader}.
+- Updated how baby mobs sync between the server and client. Vanilla entities retain their saved `IsBaby` state.

@@ -22,6 +22,7 @@ public abstract class CamelHuskMixin extends Camel {
         super(type, level);
     }
 
+    //? if >=26.2 {
     @Inject(
             method = "canBeABaby",
             at = @At("RETURN"),
@@ -30,6 +31,16 @@ public abstract class CamelHuskMixin extends Camel {
     private void injectIsBaby(final CallbackInfoReturnable<Boolean> cir) {
         cir.setReturnValue(true);
     }
+    //?} else {
+    /*@Inject(
+            method = "isBaby",
+            at = @At("RETURN"),
+            cancellable = true
+    )
+    private void injectIsBaby(final CallbackInfoReturnable<Boolean> cir) {
+        cir.setReturnValue(super.isBaby());
+    }*/
+    //?}
 
     @Override
     public Camel getBreedOffspring(final @NonNull ServerLevel level, final @NonNull AgeableMob partner) {

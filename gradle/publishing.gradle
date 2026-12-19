@@ -22,7 +22,10 @@ publishMods {
     displayName = "[${loaderId.toUpperCase(Locale.ROOT)}] [${label}] ${mod_name} ${project.version}"
     version = "${releaseVersion}-${loaderId}"
     modLoaders.add(loaderId)
-    changelog = releaseNotes.map { "### Version ${releaseVersion}\n\n${it.trim()}" }
+    changelog = releaseNotes.map { notes ->
+        def body = notes.trim().replace('${releases}', target.releases.join(", ")).replace('${loader}', loaderName)
+        "### Version ${releaseVersion}\n\n${body}"
+    }
 
     def mr = modrinth("modrinth${loaderName}") {
         projectId = modrinth_project_id

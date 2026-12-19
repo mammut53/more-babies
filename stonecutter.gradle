@@ -1,6 +1,22 @@
 stonecutter.active "26.4-fabric"
 
 stonecutter.parameters {
+    def mc = current.version
+    replacements {
+        string(stonecutter.eval(mc, ">=26.4")) {
+            replace("MidnightConfig.init(", "MidnightConfig.register(")
+        }
+        string(stonecutter.eval(mc, ">=26.3")) {
+            replace("monster.EnderMan;", "monster.Enderman;")
+            replace("@Mixin(EnderMan.class)", "@Mixin(Enderman.class)")
+            replace("MobRenderer<EnderMan,", "MobRenderer<Enderman,")
+        }
+        string(stonecutter.eval(mc, ">=26.2")) {
+            replace("EntityType.", "EntityTypes.")
+            replace("EntityType;PIGLIN_BRUTE", "EntityTypes;PIGLIN_BRUTE")
+            replace("EntityType;PILLAGER", "EntityTypes;PILLAGER")
+        }
+    }
     constants.match(current.project.split("-").last(), "fabric", "neoforge", "forge")
 }
 

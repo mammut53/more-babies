@@ -9,7 +9,7 @@ version="${version}"
 displayName="${mod_name}"
 updateJSONURL="https://api.modrinth.com/updates/more-babies/forge_updates.json?neoforge=only"
 displayURL="${mod_homepage}"
-iconFile="assets/${mod_id}/icon.png"
+${icon_key}="assets/${mod_id}/icon.png"
 credits=""
 authors="${mod_author}"
 description='''

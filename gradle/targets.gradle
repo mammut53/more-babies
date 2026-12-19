@@ -2,5 +2,14 @@
 gradle.ext.targets = [
     "26.4": [loaders: ["fabric", "neoforge"], releases: ["26.4", "26.4.1"], java: 25,
              fabricApi: "0.170.0+26.4.1", modMenu: "22.0.0-rc.2", neoForge: "34-beta", neoMin: "26.4.0.0-beta",
-             midnightLib: "1.10.1+26.4", resourcePack: 104, dataPack: 129]
+             midnightLib: "1.10.1+26.4", resourcePack: 104, dataPack: 129],
+    "26.3": [loaders: ["fabric", "neoforge"], releases: ["26.3"], java: 25,
+             fabricApi: "0.160.6+26.3", modMenu: "21.0.0-beta.1", neoForge: "0-beta", neoMin: "26.3.0.0-beta",
+             midnightLib: "1.9.3+26.3", resourcePack: 97, dataPack: 121],
+    "26.2": [loaders: ["fabric", "neoforge"], releases: ["26.2"], java: 25,
+             fabricApi: "0.152.1+26.2", modMenu: "20.0.0-beta.2", neoForge: "0-beta", neoMin: "26.2.0.0-beta",
+             midnightLib: "1.9.3+26.2", resourcePack: 88, dataPack: 107],
+    "26.1": [loaders: ["fabric", "neoforge"], releases: ["26.1", "26.1.1", "26.1.2"], java: 25,
+             fabricApi: "0.148.0+26.1.2", modMenu: "18.0.0-alpha.8", neoForge: "19-beta", neoMin: "26.1.0.1-beta",
+             midnightLib: "1.9.3+26.1", resourcePack: 84, dataPack: 101]
 ]

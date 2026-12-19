@@ -11,7 +11,9 @@ java {
     withSourcesJar()
 }
 
+def sulfurCube = stonecutter.eval(mc, ">=26.2")
 sourceSets.main {
+    if (!sulfurCube) java.exclude("**/SulfurCubeMixin.java")
     java.srcDir "src/${loaderId}/java"
     resources.srcDir "src/${loaderId}/resources"
 }
@@ -35,6 +37,7 @@ tasks.withType(Jar).configureEach {
 }
 
 def metadata = [version: project.version, fabric_loader: fabric_loader, minecraft: mc,
+                icon_key: stonecutter.eval(mc, ">=26.4") ? "iconFile" : "logoFile",
                 last_release: target.releases.last(), java_version: target.java,
                 midnight_min: target.midnightLib.split(/\+/).first(), neo_min: target.neoMin,
                 resource_pack: target.resourcePack, data_pack: target.dataPack]
@@ -42,7 +45,15 @@ metadata.putAll(project.properties.findAll { key, value -> key.startsWith("mod_"
 
 processResources {
     inputs.properties(metadata)
+    inputs.property("sulfurCube", sulfurCube)
+    if (!sulfurCube) {
+        filesMatching("more_babies.mixins.json") {
+            filter { line -> line.contains("SulfurCubeMixin") ? null : line }
+        }
+    }
     filesMatching(["pack.mcmeta", "*.mixins.json", "fabric.mod.json", "META-INF/neoforge.mods.toml"]) {
         expand(metadata)
     }
 }
+
+apply from: rootProject.file("gradle/verify.gradle")

@@ -25,6 +25,7 @@ public abstract class ZombieNautilusMixin extends AbstractNautilus {
         super(type, level);
     }
 
+    //? if >=26.2 {
     @Inject(
             method = "canBeABaby",
             at = @At("RETURN"),
@@ -33,6 +34,19 @@ public abstract class ZombieNautilusMixin extends AbstractNautilus {
     private void injectIsBaby(final CallbackInfoReturnable<Boolean> cir) {
         cir.setReturnValue(true);
     }
+    //?} else {
+    /*@Override
+    @SuppressWarnings("java:S1185")
+    public boolean isBaby() {
+        return super.isBaby();
+    }
+
+    @Override
+    @SuppressWarnings("java:S1185")
+    public void setBaby(final boolean baby) {
+        super.setBaby(baby);
+    }*/
+    //?}
 
     @Override
     public ZombieNautilus getBreedOffspring(final @NonNull ServerLevel level, final @NonNull AgeableMob partner) {

@@ -1,0 +1,35 @@
+import groovy.json.JsonSlurper
+import java.util.zip.ZipFile
+
+tasks.register("verifyRelease") {
+    def release = tasks.named("remapJar").flatMap { it.archiveFile }
+    group = "verification"
+    inputs.file(release)
+    doLast {
+        new ZipFile(release.get().asFile).withCloseable { jar ->
+            def names = jar.entries()*.name as Set
+            def json = { path -> new JsonSlurper().parse(jar.getInputStream(jar.getEntry(path))) }
+            def configs = names.findAll { it.endsWith(".mixins.json") }
+            assert "${mod_id}.mixins.json".toString() in configs
+            for (path in configs) {
+                def config = json(path)
+                assert config.compatibilityLevel == "JAVA_${target.java}"
+                for (mixin in (config.mixins ?: []) + (config.client ?: []) + (config.server ?: [])) {
+                    def file = "${config.package}.${mixin}".replace('.', '/') + ".class"
+                    assert file in names : "Missing ${file} from ${path}"
+                }
+            }
+            assert names.any { it.endsWith("/SulfurCubeMixin.class") } == stonecutter.eval(mc, ">=26.2")
+            assert "assets/more_babies/icon.png" in names
+            assert "assets/more_babies/items/cursed_clock_on_a_stick.json" in names
+            assert names.contains("fabric.mod.json") == (loaderId == "fabric")
+            assert names.contains("META-INF/neoforge.mods.toml") == (loaderId == "neoforge")
+            if (loaderId == "fabric") {
+                def manifest = json("fabric.mod.json")
+                assert manifest.version == project.version
+                assert manifest.depends.minecraft == ">=${mc} <=${target.releases.last()}"
+            }
+        }
+    }
+}
+check.dependsOn("verifyRelease")
