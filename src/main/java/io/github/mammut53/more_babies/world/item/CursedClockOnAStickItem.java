@@ -32,13 +32,21 @@ public class CursedClockOnAStickItem extends Item {
     public void appendHoverText(final ItemStack stack, final TooltipContext context, final TooltipDisplay displayComponent, final Consumer<Component> textConsumer, final TooltipFlag type) {
         textConsumer.accept(description());
     //?} else {
-    /*public void appendHoverText(final ItemStack stack, final TooltipContext context, final List<Component> lines, final TooltipFlag flag) {
-        lines.add(description());*/
+    //? if >=1.20.5 {
+    /*public void appendHoverText(final ItemStack stack, final TooltipContext context, final List<Component> lines, final TooltipFlag flag) {*/
+    //?} else {
+    /*public void appendHoverText(final ItemStack stack, final Level level, final List<Component> lines, final TooltipFlag flag) {*/
+    //?}
+    /*lines.add(description());*/
     //?}
     }
 
     private static Component description() {
+        //? if >=1.19 {
         return Component.translatable("item.more_babies.cursed_clock_on_a_stick.desc").withStyle(ChatFormatting.GRAY);
+        //?} else {
+        /*return new net.minecraft.network.chat.TranslatableComponent("item.more_babies.cursed_clock_on_a_stick.desc").withStyle(ChatFormatting.GRAY);*/
+        //?}
     }
 
     @Override
@@ -53,7 +61,11 @@ public class CursedClockOnAStickItem extends Item {
                 //? if >=26.1 {
                 itemStack.hurtAndBreak(1, player, type.asEquipmentSlot());
                 //?} else {
+                //? if >=1.20.5 {
                 /*itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(type));*/
+                //?} else {
+                /*itemStack.hurtAndBreak(1, player, owner -> owner.broadcastBreakEvent(type));*/
+                //?}
                 //?}
                 return InteractionResult.SUCCESS;
             } else {

@@ -14,5 +14,8 @@ gradle.ext.targets = [
              midnightLib: "1.9.3+26.1", resourcePack: 84, dataPack: 101],
     "1.21.1": [loaders: ["fabric", "neoforge"], releases: ["1.21.1"], java: 21,
                fabricApi: "0.116.19+1.21.1", modMenu: "11.0.5", neoForge: "268", neoMin: "21.1.0",
-               midnightLib: "1.9.3+1.21.1", resourcePack: 34, dataPack: 48]
+               midnightLib: "1.9.3+1.21.1", resourcePack: 34, dataPack: 48],
+    "1.18.2": [loaders: ["fabric", "forge"], releases: ["1.18.2"], java: 17,
+               fabricApi: "0.77.0+1.18.2", modMenu: "3.2.5", forge: "40.3.12", forgeMin: "40",
+               resourcePack: 8, dataPack: 9]
 ]

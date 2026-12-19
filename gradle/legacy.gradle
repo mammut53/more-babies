@@ -19,6 +19,14 @@ processResources {
             }
         }
     }
+    if (stonecutter.eval(mc, "<1.21")) {
+        filesMatching("data/*/recipe/*.json") {
+            path = path.replace("/recipe/", "/recipes/")
+            if (stonecutter.eval(mc, "<1.20.5")) {
+                filter { line -> line.replace('"id":', '"item":') }
+            }
+        }
+    }
     if (stonecutter.eval(mc, "<1.21.2")) {
         filesMatching("data/*/recipe/*.json") {
             filter { line -> line.replaceAll(/("[#XD]": )("[^"]+")/, '$1{"item": $2}') }

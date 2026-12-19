@@ -41,7 +41,7 @@ publishMods {
     [mr, cf].each { destination ->
         destination.configure {
             minecraftVersions.addAll(target.releases)
-            requires("midnightlib")
+            if (target.midnightLib) requires("midnightlib")
             if (loaderId == "fabric") {
                 requires("fabric-api")
                 optional("modmenu")

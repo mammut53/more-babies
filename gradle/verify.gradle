@@ -29,6 +29,7 @@ tasks.register("verifyRelease") {
             assert names.any { it.startsWith("assets/more_babies/textures/entity/") } == tinyTakeover
             assert names.any { it.endsWith("/MoreBabiesModelLayers.class") } == tinyTakeover
             assert "assets/more_babies/models/item/cursed_clock_on_a_stick_00.json" in names
+            assert names.contains("META-INF/mods.toml") == (loaderId == "forge")
             assert names.contains("fabric.mod.json") == (loaderId == "fabric")
             assert names.contains("META-INF/neoforge.mods.toml") == (loaderId == "neoforge")
             if (loaderId == "fabric") {

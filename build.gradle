@@ -23,6 +23,11 @@ sourceSets.main {
         resources.exclude("assets/*/textures/entity/**", "*.classtweaker", "META-INF/accesstransformer.cfg",
                 "more_babies.mixins.json", "pack.mcmeta")
     }
+    if (stonecutter.eval(mc, "<1.20.5")) {
+        java.exclude("**/BabyPayload.java")
+    } else {
+        java.exclude("**/OldEyeHeightMixin.java", "**/OldRidingMixin.java", "**/LegacyConfig.java")
+    }
     if (!sulfurCube) java.exclude("**/SulfurCubeMixin.java")
     java.srcDir "src/${loaderId}/java"
     resources.srcDir "src/${loaderId}/resources"
@@ -51,12 +56,19 @@ def metadata = [version: project.version, fabric_loader: fabric_loader, minecraf
                 fabric_client: tinyTakeover ? 'client.MoreBabiesFabricClient' : 'legacy.LegacyFabricClient',
                 icon_key: stonecutter.eval(mc, ">=26.4") ? "iconFile" : "logoFile",
                 last_release: target.releases.last(), java_version: target.java,
-                midnight_min: target.midnightLib.split(/\+/).first(), neo_min: target.neoMin,
+                midnight_min: target.midnightLib?.split(/\+/)?.first() ?: "", neo_min: target.neoMin ?: "",
+                old_mixins: stonecutter.eval(mc, "<1.20.5") ? ', "OldEyeHeightMixin", "OldRidingMixin"' : '',
+                forge_min: target.forgeMin ?: "",
                 resource_pack: target.resourcePack, data_pack: target.dataPack]
 metadata.putAll(project.properties.findAll { key, value -> key.startsWith("mod_") })
 
 processResources {
     if (!tinyTakeover) {
+        if (!target.midnightLib) {
+            filesMatching("fabric.mod.json") {
+                filter { line -> line.contains('"midnightlib"') ? null : line }
+            }
+        }
         filesMatching("fabric.mod.json") {
             filter { line -> line.contains('"accessWidener"') ? null : line }
         }
@@ -69,7 +81,7 @@ processResources {
             filter { line -> line.contains("SulfurCubeMixin") ? null : line }
         }
     }
-    filesMatching(["**/pack.mcmeta", "**/*.mixins.json", "fabric.mod.json", "META-INF/neoforge.mods.toml"]) {
+    filesMatching(["**/pack.mcmeta", "**/*.mixins.json", "fabric.mod.json", "META-INF/neoforge.mods.toml", "META-INF/mods.toml"]) {
         expand(metadata)
     }
 }

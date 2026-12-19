@@ -20,7 +20,7 @@ unimined.minecraft {
     defaultRemapJar = true
     runs {
         config("client") {
-            args += ["--quickPlaySingleplayer", "More Babies Test World ${mc.replace('.', '_')}"]
+            if (stonecutter.eval(mc, ">=1.20")) args += ["--quickPlaySingleplayer", "More Babies Test World ${mc.replace('.', '_')}"]
         }
     }
 }
@@ -28,7 +28,7 @@ unimined.minecraft {
 dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
     modImplementation "maven.modrinth:modmenu:${target.modMenu}"
-    modImplementation("eu.midnightdust:midnightlib:${target.midnightLib}-${loaderId}") { transitive = tinyTakeover }
+    if (target.midnightLib) modImplementation("eu.midnightdust:midnightlib:${target.midnightLib}-${loaderId}") { transitive = tinyTakeover }
 }
 
 apply from: rootProject.file("gradle/publishing.gradle")

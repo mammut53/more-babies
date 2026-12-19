@@ -42,11 +42,20 @@ public abstract class LegacyMobMixin extends LivingEntity {
         if (level().isClientSide()) return;
         var speed = getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
+            //? if >=1.20.5 {
             var id = Identifier.fromNamespaceAndPath("more_babies", "baby");
+            //?} else {
+            /*var id = java.util.UUID.fromString("209d4bdf-8a58-4143-9328-9dd23ee3215c");*/
+            //?}
             speed.removeModifier(id);
             if (baby && settings.speed().getAsDouble() != 0) {
+                //? if >=1.20.5 {
                 speed.addTransientModifier(new AttributeModifier(id, settings.speed().getAsDouble(),
                         AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                //?} else {
+                /*speed.addTransientModifier(new AttributeModifier(id, "More Babies speed", settings.speed().getAsDouble(),
+                        AttributeModifier.Operation.MULTIPLY_BASE));*/
+                //?}
             }
         }
         BabyMob.sync((Mob) (Object) this, baby);

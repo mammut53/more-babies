@@ -1,0 +1,21 @@
+plugins {
+    id "java"
+    id "xyz.wagyourtail.unimined"
+    id "me.modmuss50.mod-publish-plugin"
+}
+
+apply from: rootProject.file("build.gradle")
+
+unimined.minecraft {
+    version mc
+    mappings {
+        mojmap()
+    }
+    minecraftForge {
+        loader target.forge
+        mixinConfig("${mod_id}.mixins.json")
+    }
+    defaultRemapJar = true
+}
+
+apply from: rootProject.file("gradle/publishing.gradle")
