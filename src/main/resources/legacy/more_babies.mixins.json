@@ -5,6 +5,6 @@
   "package": "io.github.mammut53.more_babies.legacy.mixins",
   "compatibilityLevel": "JAVA_${java_version}",
   "mixins": ["LegacyMobMixin", "LegacyTraderMixin"${old_mixins}${fabric_mixins}],
-  "client": ["LegacyRendererMixin"],
+  "client": ["LegacyRendererMixin", "BabyHeadStateMixin", "LegacyModelMixin"],
   "injectors": { "defaultRequire": 1 }
 }

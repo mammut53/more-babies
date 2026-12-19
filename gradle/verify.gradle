@@ -33,6 +33,8 @@ tasks.register("verifyRelease") {
                 def mappings = json(config.refmap).mappings
                 assert mappings.values().any { it.setBaby =~ /;m_\d+_\(/ }
                 assert mappings.values().any { it.containsKey("Lnet/minecraft/world/entity/LivingEntity;isBaby()Z") }
+                assert mappings.values().any { it.containsKey("prepareMobModel") }
+                assert mappings.values().any { it.containsKey("translateAndRotate") }
                 assert mappings.values().any { it.keySet().any { key -> key.contains(";getMyRidingOffset(") } }
                 assert bytecode("LegacyMobMixin").contains("m_6162_") // isBaby in SRG
             } else if (loaderId == "fabric" && !tinyTakeover) {
@@ -42,8 +44,11 @@ tasks.register("verifyRelease") {
                 def renderer = bytecode("LegacyRendererMixin")
                 if (stonecutter.eval(mc, "<1.21.2")) {
                     assert renderer.contains("Lnet/minecraft/class_1309;method_6109()Z")
+                    assert bytecode("LegacyModelMixin").contains("method_2816") // prepareMobModel
+                    assert bytecode("BabyHeadStateMixin").contains("method_22703") // translateAndRotate
                 } else {
                     assert renderer =~ /method_\d+\(Lnet\/minecraft\/class_1309;Lnet\/minecraft\/class_10042;F\)V/
+                    assert bytecode("LegacyModelMixin").contains("method_2819") // setupAnim
                 }
                 if (stonecutter.eval(mc, "<1.20.5")) {
                     assert bytecode("OldRidingMixin") =~ /Lnet\/minecraft\/class_1297;method_\d+\(/

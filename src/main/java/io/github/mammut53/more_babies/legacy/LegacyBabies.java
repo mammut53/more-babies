@@ -54,4 +54,12 @@ public final class LegacyBabies {
     public static boolean isBaby(final Entity entity) {
         return entity instanceof Mob mob && mob.isBaby() && settings(mob) != null;
     }
+
+    // The original skeleton, giant and brute renderers used vanilla humanoid baby proportions.
+    public static boolean usesBabyHumanoidModel(Entity entity) {
+        return switch (EntityType.getKey(entity.getType()).getPath()) {
+            case "skeleton", "stray", "wither_skeleton", "bogged", "parched", "giant", "piglin_brute" -> true;
+            default -> false;
+        };
+    }
 }
