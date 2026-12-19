@@ -1,6 +1,6 @@
 package io.github.mammut53.more_babies.legacy;
 
-//? if >=1.20.5 {
+//? if midnight {
 import eu.midnightdust.lib.config.MidnightConfig;
 //?} else {
 /*import net.fabricmc.loader.api.FabricLoader;*/
@@ -28,27 +28,54 @@ import net.minecraft.core.registries.BuiltInRegistries;
 //?}
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Mob;
-//? if >=1.19.3 {
+//? if >=1.20 {
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 //?}
 import net.minecraft.world.item.Item;
 
 public final class LegacyFabric implements ModInitializer {
+    private static Identifier id(String path) {
+        //? if >=1.21 {
+        return Identifier.fromNamespaceAndPath(MoreBabies.MOD_ID, path);
+        //?} else {
+        /*return new Identifier(MoreBabies.MOD_ID, path);*/
+        //?}
+    }
+
+    private static Item.Properties properties(String name) {
+        var properties = new Item.Properties();
+        //? if >=1.21.2 {
+        properties.setId(ResourceKey.create(Registries.ITEM, id(name)));
+        //?}
+        return properties;
+    }
+
     @Override
     public void onInitialize() {
-        //? if >=1.20.5 {
+        //? if midnight {
         MidnightConfig.register(MoreBabies.MOD_ID, MoreBabiesConfig.class);
         //?} else {
         /*LegacyConfig.load(FabricLoader.getInstance().getConfigDir());*/
         //?}
         //? if >=1.19.3 {
-        var clock = Registry.register(BuiltInRegistries.ITEM, Identifier.fromNamespaceAndPath(MoreBabies.MOD_ID, "cursed_clock"),
-                new Item(new Item.Properties()));
-        var stick = Registry.register(BuiltInRegistries.ITEM, Identifier.fromNamespaceAndPath(MoreBabies.MOD_ID, "cursed_clock_on_a_stick"),
-                new CursedClockOnAStickItem(new Item.Properties().durability(16)));
-        ItemGroupEvents.modifyEntriesEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
-                Identifier.withDefaultNamespace("tools_and_utilities"))).register(entries -> {
+        var clock = Registry.register(BuiltInRegistries.ITEM, id("cursed_clock"),
+                new Item(properties("cursed_clock")));
+        var stick = Registry.register(BuiltInRegistries.ITEM, id("cursed_clock_on_a_stick"),
+                new CursedClockOnAStickItem(properties("cursed_clock_on_a_stick").durability(16)));
+        //? if >=1.20 {
+        //? if >=1.21 {
+        var tools = Identifier.withDefaultNamespace("tools_and_utilities");
+        //?} else {
+        /*var tools = new Identifier("minecraft", "tools_and_utilities");*/
+        //?}
+        ItemGroupEvents.modifyEntriesEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB, tools)).register(entries -> {
+        //?} else {
+        /*var tools = net.minecraft.world.item.CreativeModeTabs.allTabs().stream()
+                .filter(tab -> tab.getDisplayName().equals(net.minecraft.network.chat.Component.translatable("itemGroup.tools")))
+                .findFirst().orElseThrow();
+        ItemGroupEvents.modifyEntriesEvent(tools).register(entries -> {*/
+        //?}
             entries.accept(clock);
             entries.accept(stick);
         });

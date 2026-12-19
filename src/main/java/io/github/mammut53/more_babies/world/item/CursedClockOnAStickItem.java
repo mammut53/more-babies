@@ -58,7 +58,7 @@ public class CursedClockOnAStickItem extends Item {
             final boolean successful = isBaby != mob.isBaby();
             if (successful) {
                 playConversionSound(mob);
-                //? if >=26.1 {
+                //? if >=1.21.9 {
                 itemStack.hurtAndBreak(1, player, type.asEquipmentSlot());
                 //?} else {
                 //? if >=1.20.5 {

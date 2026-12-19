@@ -10,7 +10,11 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 
 public record BabyPayload(int entityId, boolean baby) implements CustomPacketPayload {
+    //? if >=1.21 {
     public static final Type<BabyPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(MoreBabies.MOD_ID, "baby"));
+    //?} else {
+    /*public static final Type<BabyPayload> TYPE = new Type<>(new Identifier(MoreBabies.MOD_ID, "baby"));*/
+    //?}
     public static final StreamCodec<RegistryFriendlyByteBuf, BabyPayload> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, BabyPayload::entityId, ByteBufCodecs.BOOL, BabyPayload::baby, BabyPayload::new);
 

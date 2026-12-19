@@ -3,6 +3,7 @@ ext.mc = stonecutter.current.version
 ext.loaderId = stonecutter.current.project.split("-").last()
 ext.tinyTakeover = stonecutter.eval(mc, ">=26.1")
 ext.target = gradle.ext.targets[mc]
+ext.fabricLoaderVersion = target.fabricLoader ?: fabric_loader
 group = project_group
 version = providers.gradleProperty("version").get()
 base.archivesName = "more-babies-${mc}-${loaderId}"
@@ -21,13 +22,15 @@ sourceSets.main {
         java.exclude("**/client/**", "**/mixin/**", "**/world/entity/spider/**",
                 "**/MoreBabiesFabric.java", "**/MoreBabiesNeoForge.java", "**/registry/MoreBabiesItems.java")
         resources.exclude("assets/*/textures/entity/**", "*.classtweaker", "META-INF/accesstransformer.cfg",
-                "more_babies.mixins.json", "pack.mcmeta")
+                "more_babies.mixins.json")
+        resources.exclude(stonecutter.eval(mc, ">=1.21.9") ? "legacy/pack.mcmeta" : "pack.mcmeta")
     }
     if (stonecutter.eval(mc, "<1.20.5")) {
         java.exclude("**/BabyPayload.java")
     } else {
-        java.exclude("**/OldEyeHeightMixin.java", "**/OldRidingMixin.java", "**/LegacyConfig.java")
+        java.exclude("**/OldEyeHeightMixin.java", "**/OldRidingMixin.java", "**/EarlyNeoNetwork.java")
     }
+    if (target.midnightLib) java.exclude("**/LegacyConfig.java")
     if (!sulfurCube) java.exclude("**/SulfurCubeMixin.java")
     java.srcDir "src/${loaderId}/java"
     resources.srcDir "src/${loaderId}/resources"
@@ -51,7 +54,7 @@ tasks.withType(Jar).configureEach {
     from(rootProject.file("LICENSE"))
 }
 
-def metadata = [version: project.version, fabric_loader: fabric_loader, minecraft: mc,
+def metadata = [version: project.version, fabric_loader: fabricLoaderVersion, minecraft: mc,
                 fabric_main: tinyTakeover ? 'MoreBabiesFabric' : 'legacy.LegacyFabric',
                 fabric_client: tinyTakeover ? 'client.MoreBabiesFabricClient' : 'legacy.LegacyFabricClient',
                 icon_key: stonecutter.eval(mc, ">=26.4") ? "iconFile" : "logoFile",
@@ -70,12 +73,14 @@ processResources {
             }
         }
         filesMatching("fabric.mod.json") {
-            filter { line -> line.contains('"accessWidener"') ? null : line }
+            filter { line -> line.contains('"accessWidener"') ? null :
+                    line.replace('"fabric-api"', '"' + (target.fabricApiId ?: "fabric-api") + '"') }
         }
         filesMatching("legacy/**") { path = path.substring("legacy/".length()) }
     }
     inputs.properties(metadata)
     inputs.property("sulfurCube", sulfurCube)
+    inputs.property("fabricApiId", target.fabricApiId ?: "fabric-api")
     if (!sulfurCube) {
         filesMatching("more_babies.mixins.json") {
             filter { line -> line.contains("SulfurCubeMixin") ? null : line }

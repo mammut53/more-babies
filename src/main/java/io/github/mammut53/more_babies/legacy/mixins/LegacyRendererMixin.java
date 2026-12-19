@@ -13,7 +13,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LivingEntityRenderer.class)
 public abstract class LegacyRendererMixin {
-    // Scale the complete render, including armor, carried items and the charged creeper layer.
+    //? if >=1.21.2 {
+    // MobRenderer already uses ageScale for the shadow. Move the scale onto the whole
+    // render state so vanilla armor and overlays follow the adult model exactly once.
+    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V",
+            at = @At("TAIL"))
+    private void more_babies$scale(LivingEntity entity, net.minecraft.client.renderer.entity.state.LivingEntityRenderState state,
+                                   float tick, CallbackInfo ci) {
+        if (LegacyBabies.isBaby(entity)) {
+            state.isBaby = false;
+            state.scale *= state.ageScale;
+            state.ageScale = 1.0F;
+        }
+    }
+    //?} else {
+    /*// Scale the complete render, including armor, carried items and the charged creeper layer.
     @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER, ordinal = 0))
     private void more_babies$scale(LivingEntity entity, float yaw, float tick, PoseStack stack,
@@ -26,5 +40,6 @@ public abstract class LegacyRendererMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isBaby()Z"))
     private boolean more_babies$useYoungModel(LivingEntity entity) {
         return entity.isBaby() && !LegacyBabies.isBaby(entity);
-    }
+    }*/
+    //?}
 }

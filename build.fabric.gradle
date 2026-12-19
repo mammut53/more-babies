@@ -14,7 +14,7 @@ unimined.minecraft {
         }
     }
     fabric {
-        loader fabric_loader
+        loader fabricLoaderVersion
         if (tinyTakeover) accessWidener rootProject.file("src/main/resources/${mod_id}.classtweaker")
     }
     defaultRemapJar = true
@@ -22,6 +22,16 @@ unimined.minecraft {
         config("client") {
             if (stonecutter.eval(mc, ">=1.20")) args += ["--quickPlaySingleplayer", "More Babies Test World ${mc.replace('.', '_')}"]
         }
+    }
+}
+
+// Unimined 1.4.2 reads a single @Redirect.at. Mixin 0.17.4 changed it to an array,
+// silently dropping redirect targets from intermediary refmaps. Keep the loader's runtime.
+if (stonecutter.eval(mc, "<1.21.2")) {
+    def mixinCompiler = configurations.create("mixinCompiler") { transitive = false }
+    dependencies.add(mixinCompiler.name, "net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7")
+    tasks.named("compileJava") {
+        classpath = mixinCompiler + classpath.filter { !it.name.startsWith("sponge-mixin-") }
     }
 }
 

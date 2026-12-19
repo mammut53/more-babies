@@ -3,6 +3,12 @@ import groovy.json.JsonSlurper
 
 // Before item definitions, clocks used the time predicate on the item model.
 processResources {
+    if (stonecutter.eval(mc, "<1.20.5")) {
+        filesMatching("META-INF/neoforge.mods.toml") {
+            path = "META-INF/mods.toml"
+            filter { line -> line.replace('type="required"', 'mandatory=true') }
+        }
+    }
     if (stonecutter.eval(mc, "<1.21.4")) {
         filesMatching("assets/*/items/*.json") {
             path = path.replace("/items/", "/models/item/")

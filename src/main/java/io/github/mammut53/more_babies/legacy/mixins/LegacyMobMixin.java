@@ -42,19 +42,24 @@ public abstract class LegacyMobMixin extends LivingEntity {
         if (level().isClientSide()) return;
         var speed = getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
-            //? if >=1.20.5 {
+            //? if >=1.21 {
             var id = Identifier.fromNamespaceAndPath("more_babies", "baby");
             //?} else {
             /*var id = java.util.UUID.fromString("209d4bdf-8a58-4143-9328-9dd23ee3215c");*/
             //?}
             speed.removeModifier(id);
             if (baby && settings.speed().getAsDouble() != 0) {
-                //? if >=1.20.5 {
+                //? if >=1.21 {
                 speed.addTransientModifier(new AttributeModifier(id, settings.speed().getAsDouble(),
                         AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
                 //?} else {
+                //? if >=1.20.5 {
+                /*speed.addTransientModifier(new AttributeModifier(id, "More Babies speed", settings.speed().getAsDouble(),
+                        AttributeModifier.Operation.ADD_MULTIPLIED_BASE));*/
+                //?} else {
                 /*speed.addTransientModifier(new AttributeModifier(id, "More Babies speed", settings.speed().getAsDouble(),
                         AttributeModifier.Operation.MULTIPLY_BASE));*/
+                //?}
                 //?}
             }
         }
@@ -68,19 +73,34 @@ public abstract class LegacyMobMixin extends LivingEntity {
         var group = cir.getReturnValue();
         boolean baby = group instanceof BabySpawnGroupData data ? data.isBaby()
                 : getRandom().nextFloat() < settings.chance().getAsDouble();
-        if (group == null) cir.setReturnValue(new BabySpawnGroupData(baby));
+        // Spiders create their own group data for potion effects after calling super.
+        if (group == null && getType() != EntityType.SPIDER && getType() != EntityType.CAVE_SPIDER) {
+            cir.setReturnValue(new BabySpawnGroupData(baby));
+        }
         if (baby) ((Mob) (Object) this).setBaby(true);
     }
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
-    private void more_babies$save(CompoundTag tag, CallbackInfo ci) {
+    //? if >=1.21.6 {
+    private void more_babies$save(net.minecraft.world.level.storage.ValueOutput tag, CallbackInfo ci) {
+    //?} else {
+    /*private void more_babies$save(CompoundTag tag, CallbackInfo ci) {*/
+    //?}
         if (LegacyBabies.settings(this) != null) tag.putBoolean("IsBaby", isBaby());
     }
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
-    private void more_babies$load(CompoundTag tag, CallbackInfo ci) {
+    //? if >=1.21.6 {
+    private void more_babies$load(net.minecraft.world.level.storage.ValueInput tag, CallbackInfo ci) {
+    //?} else {
+    /*private void more_babies$load(CompoundTag tag, CallbackInfo ci) {*/
+    //?}
         if (LegacyBabies.settings(this) != null) {
-            ((Mob) (Object) this).setBaby(tag.getBoolean("IsBaby"));
+            //? if >=1.21.5 {
+            ((Mob) (Object) this).setBaby(tag.getBooleanOr("IsBaby", false));
+            //?} else {
+            /*((Mob) (Object) this).setBaby(tag.getBoolean("IsBaby"));*/
+            //?}
         }
     }
 

@@ -32,10 +32,27 @@ public final class LegacyForge {
     public LegacyForge() {
         LegacyConfig.load(FMLPaths.CONFIGDIR.get());
         var items = DeferredRegister.create(ForgeRegistries.ITEMS, MoreBabies.MOD_ID);
-        items.register("cursed_clock", () -> new Item(new Item.Properties().tab(CreativeModeTab.TAB_TOOLS)));
+        var bus = FMLJavaModLoadingContext.get().getModEventBus();
+        //? if >=1.19.3 {
+        var clock = items.register("cursed_clock", () -> new Item(new Item.Properties()));
+        var stick = items.register("cursed_clock_on_a_stick", () -> new CursedClockOnAStickItem(new Item.Properties().durability(16)));
+        //? if >=1.20 {
+        bus.addListener((net.minecraftforge.event.BuildCreativeModeTabContentsEvent event) -> {
+            if (event.getTabKey() == net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES) {
+        //?} else {
+        /*bus.addListener((net.minecraftforge.event.CreativeModeTabEvent.BuildContents event) -> {
+            if (event.getTab() == net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES) {*/
+        //?}
+                event.accept(clock.get());
+                event.accept(stick.get());
+            }
+        });
+        //?} else {
+        /*items.register("cursed_clock", () -> new Item(new Item.Properties().tab(CreativeModeTab.TAB_TOOLS)));
         items.register("cursed_clock_on_a_stick", () -> new CursedClockOnAStickItem(
-                new Item.Properties().durability(16).tab(CreativeModeTab.TAB_TOOLS)));
-        items.register(FMLJavaModLoadingContext.get().getModEventBus());
+                new Item.Properties().durability(16).tab(CreativeModeTab.TAB_TOOLS)));*/
+        //?}
+        items.register(bus);
 
         CHANNEL.registerMessage(0, BabyMessage.class,
                 (packet, buf) -> buf.writeVarInt(packet.id()).writeBoolean(packet.baby()),
@@ -46,7 +63,11 @@ public final class LegacyForge {
                 }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         MinecraftForge.EVENT_BUS.addListener((PlayerEvent.StartTracking event) -> {
             var entity = event.getTarget();
-            if (event.getPlayer() instanceof ServerPlayer player && LegacyBabies.isBaby(entity)) {
+            //? if >=1.19 {
+            if (event.getEntity() instanceof ServerPlayer player && LegacyBabies.isBaby(entity)) {
+            //?} else {
+            /*if (event.getPlayer() instanceof ServerPlayer player && LegacyBabies.isBaby(entity)) {*/
+            //?}
                 CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new BabyMessage(entity.getId(), true));
             }
         });

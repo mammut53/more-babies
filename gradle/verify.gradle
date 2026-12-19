@@ -22,20 +22,36 @@ tasks.register("verifyRelease") {
             if (!tinyTakeover && loaderId in ["fabric", "forge"]) {
                 def refmap = json("${mod_id}.mixins.json").refmap
                 assert refmap && refmap in names
-                assert json(refmap).mappings.keySet().any { it.endsWith("/LegacyMobMixin") }
+                def mappings = json(refmap).mappings
+                assert mappings.keySet().any { it.endsWith("/LegacyMobMixin") }
+                if (stonecutter.eval(mc, "<1.21.2")) {
+                    assert mappings.values().any { it.containsKey("Lnet/minecraft/world/entity/LivingEntity;isBaby()Z") }
+                }
+                if (stonecutter.eval(mc, "<1.20.5")) {
+                    assert mappings.values().any { it.keySet().any { key -> key.contains(";getMyRidingOffset(") } }
+                }
             }
             assert names.any { it.endsWith("/SulfurCubeMixin.class") } == stonecutter.eval(mc, ">=26.2")
             assert "assets/more_babies/icon.png" in names
             assert names.any { it.startsWith("assets/more_babies/textures/entity/") } == tinyTakeover
             assert names.any { it.endsWith("/MoreBabiesModelLayers.class") } == tinyTakeover
             assert "assets/more_babies/models/item/cursed_clock_on_a_stick_00.json" in names
-            assert names.contains("META-INF/mods.toml") == (loaderId == "forge")
+            def oldFml = loaderId == "forge" || (loaderId == "neoforge" && stonecutter.eval(mc, "<1.20.5"))
+            assert names.contains("META-INF/mods.toml") == oldFml
             assert names.contains("fabric.mod.json") == (loaderId == "fabric")
-            assert names.contains("META-INF/neoforge.mods.toml") == (loaderId == "neoforge")
+            assert names.contains("META-INF/neoforge.mods.toml") == (loaderId == "neoforge" && !oldFml)
             if (loaderId == "fabric") {
                 def manifest = json("fabric.mod.json")
                 assert manifest.version == project.version
                 assert manifest.depends.minecraft == ">=${mc} <=${target.releases.last()}"
+                assert manifest.depends.containsKey(target.fabricApiId ?: "fabric-api")
+                assert manifest.depends.containsKey("midnightlib") == (target.midnightLib != null)
+            } else {
+                def path = oldFml ? "META-INF/mods.toml" : "META-INF/neoforge.mods.toml"
+                def manifest = jar.getInputStream(jar.getEntry(path)).getText("UTF-8")
+                def range = target.releases.size() == 1 ? "[${mc}]" : "[${mc},${target.releases.last()}]"
+                assert manifest.contains('versionRange="' + range + '"')
+                assert manifest.contains('modId="midnightlib"') == (target.midnightLib != null)
             }
         }
     }

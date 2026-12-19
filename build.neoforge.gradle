@@ -11,14 +11,14 @@ unimined.minecraft {
     mappings {}
     neoForge {
         loader target.neoForge
-        mixinConfig("${mod_id}.mixins.json", "${mod_id}-neoforge.mixins.json")
+        mixinConfig("${mod_id}.mixins.json")
         if (tinyTakeover) accessTransformer rootProject.file("src/neoforge/resources/META-INF/accesstransformer.cfg")
     }
     defaultRemapJar = true
 }
 
 dependencies {
-    modImplementation "eu.midnightdust:midnightlib:${target.midnightLib}-${loaderId}"
+    if (target.midnightLib) modImplementation "eu.midnightdust:midnightlib:${target.midnightLib}-${loaderId}"
 }
 
 apply from: rootProject.file("gradle/publishing.gradle")

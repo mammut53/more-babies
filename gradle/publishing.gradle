@@ -1,6 +1,12 @@
 tasks.named("remapJar") {
     archiveFileName = "more-babies-${mc}+${project.version}-${loaderId}.jar"
 }
+
+// Check the remapped artifact before any preview or upload.
+tasks.matching { it.name.startsWith("publishModrinth") || it.name.startsWith("publishCurseforge") }.configureEach {
+    dependsOn("verifyRelease")
+}
+
 // Preview with publishMods. Only -Pupload=true sends files to the hosts.
 def upload = providers.gradleProperty("upload").getOrElse("false") == "true"
 def token = { name ->

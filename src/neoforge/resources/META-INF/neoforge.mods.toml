@@ -18,8 +18,6 @@ ${mod_description}
 
 [[mixins]]
 config = "${mod_id}.mixins.json"
-[[mixins]]
-config = "${mod_id}-neoforge.mixins.json"
 
 [[dependencies.${mod_id}]]
 modId="neoforge"
@@ -31,13 +29,14 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="minecraft"
 type="required"
-versionRange="[${minecraft},${last_release}]"
+versionRange="[${minecraft}${minecraft == last_release ? '' : ',' + last_release}]"
 ordering="NONE"
 side="BOTH"
 
-[[dependencies.${mod_id}]]
+<% if (midnight_min) { %>[[dependencies.${mod_id}]]
 modId="midnightlib"
 type="required"
 versionRange="[${midnight_min},)"
 ordering="AFTER"
 side="BOTH"
+<% } %>

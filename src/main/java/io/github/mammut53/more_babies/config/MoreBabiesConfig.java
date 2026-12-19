@@ -1,13 +1,13 @@
 package io.github.mammut53.more_babies.config;
 
-//? if >=1.20.5 {
+//? if midnight {
 import eu.midnightdust.lib.config.MidnightConfig;
 //?} else {
 /*import io.github.mammut53.more_babies.legacy.LegacyConfig;*/
 //?}
 
 @SuppressWarnings("java:S1444")
-//? if >=1.20.5 {
+//? if midnight {
 public class MoreBabiesConfig extends MidnightConfig {
 //?} else {
 /*public class MoreBabiesConfig extends LegacyConfig {*/
