@@ -36,3 +36,21 @@ stonecutter.parameters {
         dependsOn subprojects.collect { "${it.path}:${action}" }
     }
 }
+
+// Order the actual uploads, since ordering publishMods wrappers leaves their dependencies
+// free to run in parallel. mustRunAfter never adds other uploads to a single-target run.
+def versions = gradle.ext.targets.keySet().toList().sort { Runtime.Version.parse(it) }
+def lastUpload = null
+["forge", "neoforge", "fabric"].each { loader ->
+    versions.findAll { loader in gradle.ext.targets[it].loaders }.each { mc ->
+        def node = project(":${mc}-${loader}")
+        ["Modrinth", "Curseforge"].each { host ->
+            def upload = node.tasks.named { it.startsWith("publish${host}") }
+            def previous = lastUpload
+            if (previous != null) upload.configureEach { mustRunAfter(previous) }
+            // Resolve only the host tasks registered in this invocation, without realizing
+            // unrelated client tasks or configuring other targets on demand.
+            lastUpload = { upload.names.collect { node.tasks.named(it) } }
+        }
+    }
+}
