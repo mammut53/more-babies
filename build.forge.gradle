@@ -33,10 +33,11 @@ dependencies {
 mixin {
     add sourceSets.main, "${mod_id}.refmap.json"
     config "${mod_id}.mixins.json"
+    config "${mod_id}.migration.mixins.json"
 }
 
 jar {
-    manifest.attributes("MixinConfigs": "${mod_id}.mixins.json")
+    manifest.attributes("MixinConfigs": "${mod_id}.mixins.json,${mod_id}.migration.mixins.json")
 }
 
 ext.releaseJar = tasks.named("reobfJar")

@@ -21,6 +21,7 @@ tasks.register("verifyRelease") {
             }
             def configs = names.findAll { it.endsWith(".mixins.json") }
             assert "${mod_id}.mixins.json".toString() in configs
+            assert "${mod_id}.migration.mixins.json".toString() in configs
             for (path in configs) {
                 def config = json(path)
                 assert config.compatibilityLevel == "JAVA_${target.java}"
@@ -33,14 +34,20 @@ tasks.register("verifyRelease") {
             assert config.mixins.contains("LegacyPairingMixin") == (loaderId == "fabric" && !tinyTakeover)
             assert config.mixins.contains("SlimeSizeInvoker") == stonecutter.eval(mc, "<1.19")
             // Mixin selectors and method names are UTF-8 constants in the compiled class.
-            def bytecode = { name ->
-                def path = config.package.replace('.', '/') + "/${name}.class"
+            def migration = json("${mod_id}.migration.mixins.json")
+            def bytecode = { name, mixins = config ->
+                def path = mixins.package.replace('.', '/') + "/${name}.class"
                 jar.getInputStream(jar.getEntry(path)).getText("ISO-8859-1")
             }
             if (loaderId == "forge") {
-                assert jar.manifest.mainAttributes.getValue("MixinConfigs") == "${mod_id}.mixins.json"
+                assert (jar.manifest.mainAttributes.getValue("MixinConfigs").split(",") as Set) == configs
                 assert config.refmap && config.refmap in names
                 def mappings = json(config.refmap).mappings
+                assert migration.refmap == config.refmap
+                def prefix = migration.package.replace('.', '/') + "/"
+                assert mappings[prefix + "EntityTypeMixin"].containsKey("by")
+                assert mappings[prefix + "EntityMixin"].containsKey("load")
+                assert mappings[prefix + "EntityChunkMixin"].keySet().any { it.startsWith("update(") }
                 assert mappings.values().any { it.setBaby =~ /;m_\d+_\(/ }
                 assert mappings.values().any { it.containsKey("Lnet/minecraft/world/entity/LivingEntity;isBaby()Z") }
                 assert mappings.values().any { it.containsKey("prepareMobModel") }
@@ -58,6 +65,10 @@ tasks.register("verifyRelease") {
                 assert bytecode("LegacyMobMixin").contains("m_6162_") // isBaby in SRG
             } else if (loaderId == "fabric" && !tinyTakeover) {
                 // Loom remaps Mixin selectors in place, without a refmap.
+                def update = stonecutter.eval(mc, "<1.19.4") ? "method_10693" : "method_48131"
+                assert bytecode("EntityChunkMixin", migration).contains(update)
+                assert bytecode("EntityTypeMixin", migration).contains("method_17684")
+                assert bytecode("EntityMixin", migration).contains("method_5651")
                 assert bytecode("LegacyMobMixin").contains("method_7217") // setBaby in intermediary
                 assert bytecode("LegacyPairingMixin").contains("method_18760") // addPairing
                 assert bytecode("LegacyShulkerMixin").contains("method_33350") // onPeekAmountChange
@@ -95,12 +106,16 @@ tasks.register("verifyRelease") {
             if (loaderId == "fabric") {
                 def manifest = json("fabric.mod.json")
                 assert manifest.version == project.version
+                assert manifest.mixins.toSet() == configs
                 assert manifest.depends.minecraft == ">=${mc} <=${target.releases.last()}"
                 assert manifest.depends.containsKey(target.fabricApiId ?: "fabric-api")
                 assert manifest.depends.containsKey("midnightlib") == (target.midnightLib != null)
             } else {
                 def path = oldFml ? "META-INF/mods.toml" : "META-INF/neoforge.mods.toml"
                 def manifest = jar.getInputStream(jar.getEntry(path)).getText("UTF-8")
+                if (loaderId == "neoforge") {
+                    assert configs.every { manifest.contains('config = "' + it + '"') }
+                }
                 def range = target.releases.size() == 1 ? "[${mc}]" : "[${mc},${target.releases.last()}]"
                 assert manifest.contains('versionRange="' + range + '"')
                 assert manifest.contains('modId="midnightlib"') == (target.midnightLib != null)

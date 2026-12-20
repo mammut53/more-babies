@@ -1,6 +1,7 @@
 package io.github.mammut53.more_babies.legacy;
 
 import io.github.mammut53.more_babies.MoreBabies;
+import io.github.mammut53.more_babies.world.entity.OldBabyTypes;
 import io.github.mammut53.more_babies.world.item.CursedClockOnAStickItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -53,6 +54,22 @@ public final class LegacyForge {
                 new Item.Properties().durability(16).tab(CreativeModeTab.TAB_TOOLS)));*/
         //?}
         items.register(bus);
+
+        // The entity load hooks convert these saves. Retire only the known old registry slots.
+        //? if >=1.19 {
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.registries.MissingMappingsEvent event) -> {
+            for (var mapping : event.getMappings(ForgeRegistries.Keys.ENTITY_TYPES, MoreBabies.MOD_ID)) {
+                if (OldBabyTypes.contains(mapping.getKey().getPath())) mapping.ignore();
+            }
+        });
+        //?} else {
+        /*MinecraftForge.EVENT_BUS.addGenericListener(net.minecraft.world.entity.EntityType.class,
+                (net.minecraftforge.event.RegistryEvent.MissingMappings<net.minecraft.world.entity.EntityType<?>> event) -> {
+                    for (var mapping : event.getMappings(MoreBabies.MOD_ID)) {
+                        if (OldBabyTypes.contains(mapping.key.getPath())) mapping.ignore();
+                    }
+                });*/
+        //?}
 
         CHANNEL.registerMessage(0, BabyMessage.class,
                 (packet, buf) -> buf.writeVarInt(packet.id()).writeBoolean(packet.baby()),

@@ -18,7 +18,10 @@ stonecutter.parameters {
             replace("MobRenderer<EnderMan,", "MobRenderer<Enderman,")
         }
         string(stonecutter.eval(mc, ">=26.2")) {
-            replace("EntityType.", "EntityTypes.")
+            // Only the constants moved. EntityType.class still targets the entity loader.
+            ["CAMEL_HUSK", "WANDERING_TRADER", "ZOMBIE_NAUTILUS"].each { name ->
+                replace("EntityType.${name}", "EntityTypes.${name}")
+            }
             replace("EntityType;PIGLIN_BRUTE", "EntityTypes;PIGLIN_BRUTE")
             replace("EntityType;PILLAGER", "EntityTypes;PILLAGER")
         }

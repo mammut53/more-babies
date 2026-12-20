@@ -14,8 +14,14 @@ public final class LegacyBabies {
 
     public record Settings(DoubleSupplier chance, DoubleSupplier speed) {}
 
+    // Historical saves can contain these babies even though they have no spawn setting.
+    public static final Settings SAVED_ONLY = new Settings(() -> 0, () -> 0);
+
     // Resolve only vanilla IDs present on this runtime. Suppliers read live configuration values.
     private static final Map<String, Settings> SETTINGS = Map.ofEntries(
+            Map.entry("bat", SAVED_ONLY),
+            Map.entry("salmon", SAVED_ONLY),
+            Map.entry("wither", SAVED_ONLY),
             Map.entry("blaze", new Settings(() -> blazeBabySpawnChance, () -> blazeBabySpeedModifier)),
             Map.entry("bogged", new Settings(() -> boggedBabySpawnChance, () -> boggedBabySpeedModifier)),
             Map.entry("breeze", new Settings(() -> breezeBabySpawnChance, () -> breezeBabySpeedModifier)),

@@ -69,7 +69,7 @@ public abstract class LegacyMobMixin extends LivingEntity {
     @Inject(method = "finalizeSpawn", at = @At("RETURN"), cancellable = true)
     private void more_babies$spawn(CallbackInfoReturnable<SpawnGroupData> cir) {
         var settings = LegacyBabies.settings(this);
-        if (settings == null) return;
+        if (settings == null || settings == LegacyBabies.SAVED_ONLY) return;
         var group = cir.getReturnValue();
         boolean baby = group instanceof BabySpawnGroupData data ? data.isBaby()
                 : getRandom().nextFloat() < settings.chance().getAsDouble();

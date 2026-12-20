@@ -23,7 +23,8 @@
     ]
   },
   "mixins": [
-    "more_babies.mixins.json"
+    "more_babies.mixins.json",
+    "more_babies.migration.mixins.json"
   ],
   "accessWidener": "more_babies.classtweaker",
   "depends": {

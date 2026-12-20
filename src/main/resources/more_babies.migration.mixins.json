@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  ${refmap}
+  "package": "io.github.mammut53.more_babies.migration",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "mixins": ["EntityChunkMixin", "EntityTypeMixin", "EntityMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
