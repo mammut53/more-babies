@@ -20,6 +20,10 @@ def releaseVersion = "${mc}+${project.version}"
 def label = target.releases.size() > 1 ? "${mc}.x" : mc
 def releaseNotes = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
 def loaderName = loaderId == "neoforge" ? "NeoForge" : loaderId.capitalize()
+def quilt = loaderId == "fabric" ? target.quiltTested : null
+def dependencies = []
+if (loaderId == "fabric") dependencies.add("Fabric API")
+if (target.midnightLib) dependencies.add("MidnightLib")
 
 publishMods {
     dryRun = !upload
@@ -28,8 +32,11 @@ publishMods {
     displayName = "[${loaderId.toUpperCase(Locale.ROOT)}] [${label}] ${mod_name} ${project.version}"
     version = "${releaseVersion}-${loaderId}"
     modLoaders.add(loaderId)
+    if (quilt) modLoaders.add("quilt")
     changelog = releaseNotes.map { notes ->
         def body = notes.trim().replace('${releases}', target.releases.join(", ")).replace('${loader}', loaderName)
+        if (dependencies) body += "\n\nRequires ${dependencies.join(' and ')}."
+        if (quilt) body += "\n\nThis Fabric jar also works on Quilt Loader ${quilt} with Fabric API ${target.fabricApi}."
         "### Version ${releaseVersion}\n\n${body}"
     }
 
